@@ -1,0 +1,23 @@
+{
+  "checked_on": "2026-11-11",
+  "status": "ok",
+  "scope": "static_fixture_metadata_only",
+  "review_schema_version": "1.0",
+  "review_payloads_validated": 1,
+  "jsonl_tables_checked": 15,
+  "expert_evaluations_linked": 12,
+  "ratings_per_role": {
+    "M": 3,
+    "C": 3,
+    "S": 3,
+    "H": 3
+  },
+  "fixture_manifest_hashes": "match",
+  "documentation_links": "exist",
+  "synthetic_exclusion_markers": "present",
+  "malformed_response_example": "preserves_raw_text_and_null_structured_response",
+  "actual_model_inference": false,
+  "actual_corpus_test_execution": false,
+  "postgresql_or_api_tested": false,
+  "research_rubric_approved": false
+}
