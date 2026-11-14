@@ -1,0 +1,7 @@
+**
+!backend/
+!backend/**
+!contracts/
+!contracts/review_response_v4.schema.json
+**/__pycache__/
+**/*.pyc

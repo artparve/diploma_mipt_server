@@ -3,3 +3,5 @@ __pycache__/
 
 # Local deployment credentials
 .secrets/
+.env
+/.local/
