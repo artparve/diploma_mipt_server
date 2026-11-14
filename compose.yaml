@@ -24,6 +24,9 @@ services:
       CCRQS_DATABASE_URL: postgresql://ccrqs:local-ccrqs-db@db:5432/ccrqs
       CCRQS_IMPORT_TOKEN: ${CCRQS_IMPORT_TOKEN:-local-ccrqs-import}
       CCRQS_PRODUCER_ID: ${CCRQS_PRODUCER_ID:-local-experiments}
+      CCRQS_PUBLIC_ORIGIN: http://127.0.0.1:${CCRQS_PORT:-8001}
+      CCRQS_ADMIN_LOGIN: ${CCRQS_ADMIN_LOGIN:-local-admin}
+      CCRQS_ADMIN_PASSWORD: ${CCRQS_ADMIN_PASSWORD:-local-admin-password}
     ports:
       - '127.0.0.1:${CCRQS_PORT:-8001}:8000'
     healthcheck:

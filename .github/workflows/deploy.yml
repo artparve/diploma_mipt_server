@@ -14,8 +14,18 @@ jobs:
     environment: prod
     steps:
       - uses: actions/checkout@v4
-      - name: Check Python syntax
-        run: python3 -m py_compile app.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build release
+        run: |
+          set -eu
+          python3 -m compileall -q backend
+          npm ci --prefix frontend
+          npm run build --prefix frontend
+          python3 deploy/package-release.py "$GITHUB_SHA" /tmp/site.tar.gz
       - name: Deploy over SSH
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
@@ -27,5 +37,12 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
-          tar -czf /tmp/site.tar.gz app.py index.html
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "deploy@$DEPLOY_HOST" < /tmp/site.tar.gz
+      - name: Verify public release
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://mipt.artparve.ru' }}
+        run: |
+          set -eu
+          curl --fail --silent --show-error --retry 4 "$SITE_URL/health"
+          curl --fail --silent --show-error --retry 4 "$SITE_URL/" -o /tmp/current-site.html
+          grep -F "content=\"$GITHUB_SHA\"" /tmp/current-site.html

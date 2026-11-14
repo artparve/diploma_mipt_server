@@ -1,15 +1,20 @@
 import json
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 from secrets import compare_digest
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from .import_contract import ImportBatch, ImportItem, ItemResult
 from .storage import ImportConflict, store_import
+from . import admin, auth, expert
 
 
 MAX_BODY_BYTES = 8 * 1024 * 1024
@@ -27,10 +32,43 @@ async def lifespan(app):
         if not value:
             raise RuntimeError(f"{variable} is required")
         setattr(app.state, attribute, value)
+    app.state.public_origin = os.environ.get("CCRQS_PUBLIC_ORIGIN", "http://127.0.0.1:8001").rstrip("/")
+    app.state.secure_cookie = app.state.public_origin.startswith("https://")
+    auth.bootstrap_admin(app.state.database_url)
     yield
 
 
 app = FastAPI(title="CCRQS expert data", lifespan=lifespan)
+app.include_router(auth.router)
+app.include_router(expert.router)
+app.include_router(admin.router)
+app.include_router(admin.public)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, error):
+    fields = [{"loc": entry["loc"], "msg": entry["msg"]} for entry in error.errors()]
+    return JSONResponse({"detail": fields}, status_code=422)
+
+
+@app.middleware("http")
+async def portal_headers(request: Request, call_next):
+    path = request.url.path
+    if path.startswith(("/api/v1/auth/", "/api/v1/admin/", "/api/v1/expert/")):
+        if request.method not in ("GET", "HEAD", "OPTIONS") and (
+            request.headers.get("origin") != request.app.state.public_origin
+        ):
+            return JSONResponse({"detail": "Недопустимый источник запроса."}, status_code=403)
+    response = await call_next(request)
+    if path.startswith("/api/") or path in ("/", "/index.html"):
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    if path in ("/", "/index.html"):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; "
+            "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        )
+    return response
 
 
 def import_producer(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)):
@@ -98,6 +136,16 @@ def import_reviews(
     producer_id: str = Depends(import_producer),
     batch: ImportBatch = Depends(read_batch),
 ):
+    return store_batch(request, producer_id, batch)
+
+
+@app.post("/api/v1/admin/import", dependencies=[Depends(auth.admin_user)], response_model=list[ItemResult],
+          response_model_exclude_none=True)
+def admin_import(request: Request, batch: ImportBatch = Depends(read_batch)):
+    return store_batch(request, "admin-ui", batch)
+
+
+def store_batch(request, producer_id, batch):
     results = []
     try:
         with psycopg.connect(request.app.state.database_url, connect_timeout=3) as connection:
@@ -119,3 +167,13 @@ def import_reviews(
     except psycopg.OperationalError:
         raise HTTPException(503, "database unavailable; retry the batch") from None
     return results
+
+
+frontend = Path(__file__).resolve().parents[1] / "frontend/dist"
+if frontend.is_dir():
+    app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def index():
+        return FileResponse(frontend / "index.html")
