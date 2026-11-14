@@ -20,7 +20,7 @@ jobs:
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           HOST_KEY: ${{ secrets.HOST_KEY }}
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '194.67.95.182' }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '185.182.108.53' }}
         run: |
           set -eu
           install -d -m 700 ~/.ssh

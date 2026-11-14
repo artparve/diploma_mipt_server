@@ -2,7 +2,7 @@
   "rubric_version": "rubric-demo-full-v1",
   "status": "synthetic_demo_only",
   "based_on": "annotation-v6 draft, simplified only for this invented example",
-  "title": "Учебная рубрика полного примера",
+  "title": "Учебная схема оценки для полного примера",
   "roles": [
     "M",
     "C",

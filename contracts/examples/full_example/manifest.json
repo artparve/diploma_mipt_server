@@ -35,9 +35,9 @@
     "artifacts/packets/M.json": "17a04d7045cfb3066b5fe3e53d749f2486db9249c51febb6a4822bbb5eddb8fe",
     "artifacts/packets/S.json": "b1ec1ed3fdbffb17ec6fd6dcab6b22bd62c01960cf93e3b6a4a12366aa4fc1c0",
     "artifacts/reference/src/math_utils.py": "42664ad54f96e4c75649699b994208b521f8db0cdb22025c46189501e6725833",
-    "artifacts/rubric.json": "4fab0af6ca1e16771e56318d691766de0761bd989ad9db833721a811c1044d28",
+    "artifacts/rubric.json": "9f952e29206dc76df7665e996a13f0af8f72ea131bab720b8c4623b406e5fd42",
     "artifacts/tests/test_math_utils.py": "73ba4b64cf6ca0448c2cbb628c26ef8a32bcb5b95bf9069a7d3d181c10c62bf0",
-    "dataset.json": "a2c89f3f0a9b39b68875b3117de8da2315c09cb842fec4bbceedf71c2bd9b831",
+    "dataset.json": "73a8f9e7279adfb3f772f8cdcc65774d1a2bbf0d4dd61bc2e89a77149b2a984a",
     "tables/adjudications.jsonl": "9706c66e1500091cc7da1bb582fa457362f27c92be984fb51b7f4a347caba05d",
     "tables/assignments.jsonl": "ff5c53dffdd6bd49be248ad2d247edc3da5041041bd0cffa748510bdae30858e",
     "tables/automatic_checks.jsonl": "248d095f7e014b630f531ce69d8ed602ae5af893bd41d33bee1f9a75f99cc5b5",
@@ -50,7 +50,7 @@
     "tables/model_reviews.jsonl": "95fd01763688df4878365e67ec5b1cb782372879f992a6a2087f89700b64fada",
     "tables/publication_events.jsonl": "654a28444afb1df21ae1cd6e4a01bd28ca6dbfe8c6ebf9b86b8c3bb01ffdda25",
     "tables/reference_data.jsonl": "fe00c40932bd6f1d174dec2aa60a354eb6a32b70fb85d718f939c0f0e7e02e1f",
-    "tables/rubrics.jsonl": "b8327a97d80b789ba9d1dec0c5b9b91467675e086131e6505ff8ee0e79addd70",
+    "tables/rubrics.jsonl": "807ec93350e2ff97cafe6b17581b1c3506a527c31d5d3540edfbc9550656a660",
     "tables/runs.jsonl": "c9039357b66e502cd33df53e3ec1487c7d56bebf3a8f526f28201d0c8c46523f",
     "tables/sources.jsonl": "cd756faac2c7a0287dfa87dc580003fb9f003a3d48f5570120279a41c593245f"
   }

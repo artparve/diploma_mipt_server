@@ -309,7 +309,7 @@
       "rubric_version": "rubric-demo-full-v1",
       "status": "synthetic_demo_only",
       "based_on": "annotation-v6 draft, simplified only for this invented example",
-      "title": "Учебная рубрика полного примера",
+      "title": "Учебная схема оценки для полного примера",
       "roles": [
         "M",
         "C",
@@ -399,7 +399,7 @@
       "synthetic": true,
       "source_type": "invented_full_example",
       "definition_path": "artifacts/rubric.json",
-      "definition_sha256": "4fab0af6ca1e16771e56318d691766de0761bd989ad9db833721a811c1044d28"
+      "definition_sha256": "9f952e29206dc76df7665e996a13f0af8f72ea131bab720b8c4623b406e5fd42"
     }
   ],
   "expert_packets": [
