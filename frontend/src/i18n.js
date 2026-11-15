@@ -10,9 +10,9 @@ function storedLanguage() {
 const requested = new URLSearchParams(location.search).get('lang')
 export const language = ref(requested === 'en' || requested === 'ru' ? requested : storedLanguage() === 'en' ? 'en' : 'ru')
 
-export function t(source, values = {}) {
+export function t(source, values = {}, locale = language.value) {
   if (typeof source !== 'string') return ''
-  const message = language.value === 'en' && Object.hasOwn(english, source) ? english[source] : source
+  const message = locale === 'en' && Object.hasOwn(english, source) ? english[source] : source
   return message.replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(values, key) ? values[key] : match)
 }
 

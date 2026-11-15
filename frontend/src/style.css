@@ -1,4 +1,5 @@
 :root {
+  scrollbar-gutter: stable;
   color-scheme: dark;
   font: 16px/1.55 Inter, "Segoe UI", sans-serif;
   color: #f3f3fa;
@@ -23,6 +24,10 @@ a { color: var(--accent); }
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: clamp(1.23rem, 2.8vw, 1.7rem); letter-spacing: -.03em; }
 p { color: var(--muted); }
+/* Both translations share one grid cell so the longer one reserves space at any width. */
+.localized-text { display: inline-grid; max-width: 100%; vertical-align: top; }
+.localized-text > span, .localized-text::after { grid-area: 1 / 1; min-width: 0; }
+.localized-text::after { content: attr(data-alternate); visibility: hidden; }
 .shell { width: min(1220px, calc(100% - 96px)); margin-inline: auto; }
 .site-header { border-bottom: 1px solid #292a39; }
 .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -46,7 +51,8 @@ nav a:hover, nav a[aria-current] { color: #fff; }
 .hero-copy { position: relative; z-index: 1; max-width: 810px; }
 .eyebrow { margin-bottom: 13px; color: var(--accent); font: 600 .72rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .13em; }
 .hero h1 { font-size: clamp(2.8rem, 6.6vw, 5.8rem); line-height: .99; font-weight: 750; letter-spacing: -.077em; }
-.hero h1 span { color: #a7d7ff; background: linear-gradient(105deg, #9ef2d8, #aac3ff 58%, #c0a6ff); background-clip: text; -webkit-text-fill-color: transparent; }
+.hero h1 .localized-text { display: grid; width: fit-content; }
+.hero h1 .accent > span { color: #a7d7ff; background: linear-gradient(105deg, #9ef2d8, #aac3ff 58%, #c0a6ff); background-clip: text; -webkit-text-fill-color: transparent; }
 .lead { max-width: 550px; color: #c4c4d8; margin: 26px 0; font-size: 1.08rem; }
 .hero-art { position: absolute; right: 0; top: 5%; width: 52%; height: 94%; z-index: 0; display: grid; place-items: center; overflow: hidden; mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
 .art-core { position: absolute; inset: 7% 4%; background: radial-gradient(ellipse at 72% 35%, #6a42e74f, transparent 56%), radial-gradient(ellipse at 39% 61%, #0cddd139, transparent 58%), radial-gradient(ellipse at 57% 50%, #4146cf50, transparent 65%); filter: blur(28px); }
