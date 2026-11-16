@@ -32,3 +32,5 @@ with tarfile.open(output, "w:gz") as archive:
         archive.add(path, path.relative_to(root).as_posix())
     contract = "contracts/review_response_v4.schema.json"
     archive.add(root / contract, contract)
+    dashboard = "monitoring/grafana/dashboards/ccrqs.json"
+    archive.add(root / dashboard, dashboard)

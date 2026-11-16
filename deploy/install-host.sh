@@ -3,8 +3,9 @@ set -eu
 cd "$(dirname "$0")"
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    postgresql python3-fastapi python3-uvicorn python3-psycopg python3-alembic python3-sqlalchemy python3-jsonschema
+DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y --no-install-recommends \
+    postgresql python3-fastapi python3-uvicorn python3-psycopg python3-alembic python3-sqlalchemy python3-jsonschema \
+    docker.io docker-compose-v2 python3-prometheus-client
 
 systemctl start postgresql
 if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'deploy'" | grep -qx 1; then
@@ -38,3 +39,6 @@ if [ ! -e /usr/local/sbin/mipt-deploy.legacy ]; then
 fi
 install -m 0755 mipt-deploy.py /usr/local/sbin/mipt-deploy
 systemctl daemon-reload
+
+assets="$(cd ../monitoring && pwd)"
+(cd monitoring && sh install.sh "$assets")

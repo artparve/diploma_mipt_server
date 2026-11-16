@@ -1,0 +1,51 @@
+name: ccrqs-monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.13.5
+    network_mode: host
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.listen-address=127.0.0.1:9090
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9090/-/ready']
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  grafana:
+    image: grafana/grafana:13.3.1
+    network_mode: host
+    restart: unless-stopped
+    group_add: ['472']
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: '3000'
+      GF_SERVER_ROOT_URL: http://127.0.0.1:13000/
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-admin-password
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_PUBLIC_DASHBOARDS_ENABLED: 'false'
+      GF_SNAPSHOTS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+    volumes:
+      - ./secrets/grafana-admin-password:/run/secrets/grafana-admin-password:ro
+      - ./grafana-datasource.yaml:/etc/grafana/provisioning/datasources/prometheus.yaml:ro
+      - ./grafana-dashboard-provider.yaml:/etc/grafana/provisioning/dashboards/ccrqs.yaml:ro
+      - ./dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/health']
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+volumes:
+  prometheus-data:
+  grafana-data:

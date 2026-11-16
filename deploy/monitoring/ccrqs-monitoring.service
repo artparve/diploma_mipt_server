@@ -1,0 +1,14 @@
+[Unit]
+Description=CCRQS Prometheus and Grafana
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ccrqs-monitoring
+ExecStart=/usr/bin/docker compose up --wait --wait-timeout 90
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
