@@ -17,7 +17,7 @@ Prometheus и Grafana установлены в Docker Compose под `/opt/ccrq
 Чтобы открыть Grafana, поднимите SSH-туннель с компьютера и оставьте терминал открытым.
 
 ```powershell
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:13000:127.0.0.1:3000 root@185.182.108.53
+ssh -N -o ExitOnForwardFailure=yes -i "$env:USERPROFILE/.ssh/diploma_mipt_wsl_ed25519" -L 127.0.0.1:13030:127.0.0.1:3000 root@185.182.108.53
 ```
 
-Откройте `http://127.0.0.1:13000/d/ccrqs/ccrqs`. Логин — `admin`. Первоначальный пароль генерируется на VPS и хранится в `/opt/ccrqs-monitoring/secrets/grafana-admin-password`. Состояние контейнеров можно посмотреть на сервере командой `docker compose --project-directory /opt/ccrqs-monitoring ps`. [Сетевой режим Docker на Linux](https://docs.docker.com/engine/network/drivers/host/) · [Настройки Grafana в Docker](https://grafana.com/docs/grafana/latest/setup-grafana/configure-docker/)
+Откройте `http://127.0.0.1:13030/d/ccrqs/ccrqs`. Порт `13030` относится к компьютеру, который открывает туннель. На VPS Grafana слушает `127.0.0.1:3000`. Логин — `admin`. Первоначальный пароль генерируется на VPS и хранится в `/opt/ccrqs-monitoring/secrets/grafana-admin-password`. Состояние контейнеров можно посмотреть на сервере командой `docker compose --project-directory /opt/ccrqs-monitoring ps`. [Сетевой режим Docker на Linux](https://docs.docker.com/engine/network/drivers/host/) · [Настройки Grafana в Docker](https://grafana.com/docs/grafana/latest/setup-grafana/configure-docker/)
