@@ -115,14 +115,26 @@ async def read_batch(request: Request):
         raise HTTPException(400, "invalid UTF-8 JSON") from None
 
 
-@app.get("/health")
-def health(request: Request):
+def database_ready(database_url):
     try:
-        with psycopg.connect(request.app.state.database_url, connect_timeout=3) as connection:
+        with psycopg.connect(database_url, connect_timeout=3) as connection:
             connection.execute("SELECT 1 FROM model_reviews LIMIT 0")
     except psycopg.Error:
-        raise HTTPException(503, "database unavailable") from None
+        return False
+    return True
+
+
+@app.get("/health")
+def health(request: Request):
+    if not database_ready(request.app.state.database_url):
+        raise HTTPException(503, "database unavailable")
     return {"status": "ok"}
+
+
+if os.environ.get("CCRQS_METRICS_ENABLED") == "1":
+    from .metrics import register_metrics
+
+    register_metrics(app, database_ready)
 
 
 @app.post(

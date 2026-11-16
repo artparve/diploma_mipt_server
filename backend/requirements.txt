@@ -5,3 +5,4 @@ psycopg[binary]==3.2.9
 alembic==1.15.2
 SQLAlchemy==2.0.41
 jsonschema==4.23.0
+prometheus-client==0.26.0

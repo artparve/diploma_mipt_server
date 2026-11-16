@@ -11,6 +11,12 @@ Vue 3, FastAPI и PostgreSQL. Изменения в `main` публикуютс�
 Из корня репозитория в PowerShell:
 
 ```powershell
+# Один раз, если в .env ещё нет CCRQS_GRAFANA_ADMIN_PASSWORD
+if (!(Test-Path .env) -or !(Select-String -Path .env -Pattern '^CCRQS_GRAFANA_ADMIN_PASSWORD=' -Quiet)) {
+    $grafanaPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+    Add-Content -Path .env -Value @('', "CCRQS_GRAFANA_ADMIN_PASSWORD=$grafanaPassword") -Encoding utf8
+    Remove-Variable grafanaPassword
+}
 docker compose up --build --wait
 Invoke-RestMethod http://127.0.0.1:8001/health
 ```
@@ -28,3 +34,18 @@ curl.exe --fail-with-body -H 'Authorization: Bearer local-ccrqs-import' -H 'Cont
 ```
 
 [Контракт импорта и проверка в Docker](docs/import-v1.md).
+
+## Локальный мониторинг
+
+Команда `docker compose up --build --wait` также запускает Prometheus и Grafana. Prometheus работает во внутренней сети Compose, порт на хосте отсутствует. Grafana слушает только `127.0.0.1` и требует входа.
+
+| Сервис | Адрес | Назначение |
+|---|---|---|
+| Prometheus | `http://prometheus:9090` внутри Compose | Собирает метрики FastAPI и самого Prometheus каждые 15 секунд. |
+| Grafana | `http://127.0.0.1:3000/d/ccrqs/ccrqs` | Показывает доступность API и PostgreSQL, число запросов и ошибок 5xx в секунду, задержку p95. |
+
+Войдите в Grafana как `admin`, используя `CCRQS_GRAFANA_ADMIN_PASSWORD` из локального `.env`. При наличии существующего тома `grafana-data` значение переменной задаёт только начальный пароль. Чтобы сменить пароль существующего аккаунта, используйте настройки аккаунта Grafana. Анонимный вход, самостоятельная регистрация, публичные дашборды и снимки отключены. Порт Grafana можно изменить через `CCRQS_GRAFANA_PORT`. Данные сохраняются в томах `prometheus-data` и `grafana-data`.
+
+Состояние целей Prometheus можно посмотреть из контейнера командой `docker compose exec -T prometheus wget -q -O - http://127.0.0.1:9090/api/v1/targets`.
+
+Compose включает `/metrics` у FastAPI через `CCRQS_METRICS_ENABLED=1`. Метрика PostgreSQL отражает успешность запроса к БД из API. Чтобы увидеть трафик на графике, сделайте несколько запросов к порталу в течение двух интервалов сбора. Конфигурация рассчитана на локальный запуск. [Документация Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) · [Конфигурация Grafana из файлов](https://grafana.com/docs/grafana/latest/administration/provisioning/)

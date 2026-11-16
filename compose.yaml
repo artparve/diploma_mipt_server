@@ -17,6 +17,7 @@ services:
 
   api:
     build: .
+    networks: [default, monitoring]
     depends_on:
       db:
         condition: service_healthy
@@ -27,6 +28,7 @@ services:
       CCRQS_PUBLIC_ORIGIN: http://127.0.0.1:${CCRQS_PORT:-8001}
       CCRQS_ADMIN_LOGIN: ${CCRQS_ADMIN_LOGIN:-local-admin}
       CCRQS_ADMIN_PASSWORD: ${CCRQS_ADMIN_PASSWORD:-local-admin-password}
+      CCRQS_METRICS_ENABLED: '1'
     ports:
       - '127.0.0.1:${CCRQS_PORT:-8001}:8000'
     healthcheck:
@@ -35,5 +37,46 @@ services:
       timeout: 3s
       retries: 15
 
+  prometheus:
+    image: prom/prometheus:v3.13.5
+    networks: [monitoring]
+    volumes:
+      - ./monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9090/-/ready']
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  grafana:
+    image: grafana/grafana:13.3.1
+    networks: [default, monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${CCRQS_GRAFANA_ADMIN_PASSWORD:?Set CCRQS_GRAFANA_ADMIN_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_PUBLIC_DASHBOARDS_ENABLED: 'false'
+      GF_SNAPSHOTS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    ports:
+      - '127.0.0.1:${CCRQS_GRAFANA_PORT:-3000}:3000'
+    volumes:
+      - ./monitoring/grafana/provisioning/datasources/prometheus.yaml:/etc/grafana/provisioning/datasources/prometheus.yaml:ro
+      - ./monitoring/grafana/provisioning/dashboards/ccrqs.yaml:/etc/grafana/provisioning/dashboards/ccrqs.yaml:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/health']
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+networks:
+  monitoring:
+    internal: true
+
 volumes:
   postgres-data:
+  prometheus-data:
+  grafana-data:
