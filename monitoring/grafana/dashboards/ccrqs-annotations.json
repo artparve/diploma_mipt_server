@@ -1,0 +1,309 @@
+{
+  "uid": "ccrqs-annotations",
+  "title": "CCRQS · Сбор экспертных оценок",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "15s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "tags": [
+    "CCRQS"
+  ],
+  "links": [
+    {
+      "title": "Здоровье сервиса",
+      "type": "link",
+      "url": "/d/ccrqs",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Качество эксперимента",
+      "type": "link",
+      "url": "/d/ccrqs-quality",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "В очереди на проверку",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_reviews_in_status{synthetic=\"${synthetic}\",status=\"pending_review\"}",
+          "legendFormat": "Ответы",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Возраст старейшего ответа",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "dtdurations",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_pending_review_oldest_age_seconds{synthetic=\"${synthetic}\"}",
+          "legendFormat": "Возраст",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Время с импорта самого старого ответа, который ещё на проверке."
+    },
+    {
+      "id": 3,
+      "title": "Три оценки H на ответ",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "max": 100
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * ccrqs_published_reviews_with_three_evaluations{synthetic=\"${synthetic}\"} / ignoring(status) (ccrqs_reviews_in_status{synthetic=\"${synthetic}\",status=\"published\"} > 0)",
+          "legendFormat": "Покрытие",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Доля опубликованных ответов с ≥3 завершёнными оценками H по одной версии шкалы."
+    },
+    {
+      "id": 4,
+      "title": "Доля пропусков за 24 часа",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "max": 100
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * ccrqs_evaluations_last_24h{synthetic=\"${synthetic}\",outcome=\"abstained\"} / ignoring(outcome) (sum without (outcome) (ccrqs_evaluations_last_24h{synthetic=\"${synthetic}\"}) > 0)",
+          "legendFormat": "Пропуски",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Пропущенные задания среди всех отправленных форм за 24 часа."
+    },
+    {
+      "id": 5,
+      "title": "Ответы по статусам публикации",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_reviews_in_status{synthetic=\"${synthetic}\"}",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Отправленные формы за последние 24 часа",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_evaluations_last_24h{synthetic=\"${synthetic}\"}",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
+      "description": "Скользящее окно. Учитывает завершённые формы, пропуски и отметки о проблемах с данными."
+    },
+    {
+      "id": 7,
+      "title": "Оценки H · время от выдачи до отправки",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "dtdurations",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_evaluation_turnaround_seconds{synthetic=\"${synthetic}\"}",
+          "legendFormat": "q={{quantile}}"
+        }
+      ],
+      "description": "Медиана и p95 завершённых оценок за последние семь дней. Включает перерывы."
+    },
+    {
+      "id": 8,
+      "title": "Покрытие тремя оценками H",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_published_reviews_with_three_evaluations{synthetic=\"${synthetic}\"}",
+          "legendFormat": "С ≥3 оценками"
+        },
+        {
+          "refId": "B",
+          "expr": "ccrqs_reviews_in_status{synthetic=\"${synthetic}\",status=\"published\"}",
+          "legendFormat": "Все опубликованные"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "synthetic",
+        "label": "Данные",
+        "type": "custom",
+        "query": "Синтетические : true,Исследовательские : false",
+        "current": {
+          "text": "Синтетические",
+          "value": "true",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "Синтетические",
+            "value": "true",
+            "selected": true
+          },
+          {
+            "text": "Исследовательские",
+            "value": "false",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  }
+}

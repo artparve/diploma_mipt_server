@@ -19,7 +19,7 @@ ROOT = Path("/opt/mipt-site")
 RELEASES = ROOT / "releases"
 CURRENT = ROOT / "current"
 LIMIT = 8 * 1024 * 1024
-DASHBOARD = "monitoring/grafana/dashboards/ccrqs.json"
+DASHBOARD = re.compile(r"monitoring/grafana/dashboards/(ccrqs(?:-[a-z0-9]+)*)[.]json")
 MONITORING_DASHBOARDS = Path("/opt/ccrqs-monitoring/dashboards")
 REQUIRED = {"release.txt", "backend/main.py", "backend/alembic.ini", "contracts/review_response_v4.schema.json", "frontend/dist/index.html"}
 ALLOWED = re.compile(r"backend/(?:[\w.-]+/)*[\w.-]+\.(?:py|ini|txt)|frontend/dist/assets/[\w.-]+\.(?:js|css)")
@@ -42,7 +42,7 @@ def receive():
             unpacked_size += entry.size
             if (not entry.isfile() or entry.name in members or path.as_posix() != entry.name or
                 ".." in path.parts or unpacked_size > LIMIT or
-                (entry.name not in REQUIRED and entry.name != DASHBOARD and not ALLOWED.fullmatch(entry.name))):
+                (entry.name not in REQUIRED and not DASHBOARD.fullmatch(entry.name) and not ALLOWED.fullmatch(entry.name))):
                 raise ValueError("Invalid deployment archive")
             members[entry.name] = archive.extractfile(entry).read()
         if not REQUIRED.issubset(members):
@@ -50,10 +50,12 @@ def receive():
     release = members["release.txt"].decode("ascii").strip()
     if not re.fullmatch("[a-f0-9]{40}", release):
         raise ValueError("Invalid release commit")
-    if DASHBOARD in members:
-        dashboard = json.loads(members[DASHBOARD])
-        if not isinstance(dashboard, dict) or dashboard.get("uid") != "ccrqs":
-            raise ValueError("Invalid monitoring dashboard")
+    for path, content in members.items():
+        match = DASHBOARD.fullmatch(path)
+        if match:
+            dashboard = json.loads(content)
+            if not isinstance(dashboard, dict) or dashboard.get("uid") != match[1]:
+                raise ValueError(f"Invalid monitoring dashboard: {path}")
     return release, members
 
 
@@ -78,16 +80,17 @@ def verify(release):
     raise RuntimeError("Release verification failed on the host")
 
 
-def deploy_monitoring(dashboard):
-    with tempfile.NamedTemporaryFile(dir=MONITORING_DASHBOARDS, delete=False) as output:
-        pending = Path(output.name)
-        try:
-            output.write(dashboard)
-            output.flush()
-            pending.chmod(0o644)
-            pending.replace(MONITORING_DASHBOARDS / "ccrqs.json")
-        finally:
-            pending.unlink(missing_ok=True)
+def deploy_monitoring(dashboards):
+    for name, dashboard in dashboards.items():
+        with tempfile.NamedTemporaryFile(dir=MONITORING_DASHBOARDS, delete=False) as output:
+            pending = Path(output.name)
+            try:
+                output.write(dashboard)
+                output.flush()
+                pending.chmod(0o644)
+                pending.replace(MONITORING_DASHBOARDS / name)
+            finally:
+                pending.unlink(missing_ok=True)
     run("/usr/bin/sudo", "-n", "/usr/bin/systemctl", "start", "ccrqs-monitoring.service")
 
 
@@ -128,8 +131,9 @@ def deploy():
             CURRENT.unlink(missing_ok=True)
         run("/usr/bin/sudo", "-n", "/usr/bin/systemctl", "restart", "mipt-site.service")
         raise
-    if DASHBOARD in files:
-        deploy_monitoring(files[DASHBOARD])
+    dashboards = {PurePosixPath(path).name: content for path, content in files.items() if DASHBOARD.fullmatch(path)}
+    if dashboards:
+        deploy_monitoring(dashboards)
     print(f"Verified CCRQS {release}")
 
 

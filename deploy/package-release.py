@@ -2,6 +2,7 @@
 """Build the release archive consumed by mipt-deploy.py."""
 
 import io
+import json
 from pathlib import Path
 import re
 import sys
@@ -32,5 +33,9 @@ with tarfile.open(output, "w:gz") as archive:
         archive.add(path, path.relative_to(root).as_posix())
     contract = "contracts/review_response_v4.schema.json"
     archive.add(root / contract, contract)
-    dashboard = "monitoring/grafana/dashboards/ccrqs.json"
-    archive.add(root / dashboard, dashboard)
+    for dashboard in sorted((root / "monitoring/grafana/dashboards").glob("*.json")):
+        definition = json.loads(dashboard.read_bytes())
+        panel_ids = [panel["id"] for panel in definition["panels"]]
+        if definition["uid"] != dashboard.stem or len(set(panel_ids)) != len(panel_ids):
+            raise SystemExit(f"Invalid dashboard UID or duplicate panel IDs: {dashboard.name}")
+        archive.add(dashboard, dashboard.relative_to(root).as_posix())

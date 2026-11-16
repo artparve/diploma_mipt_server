@@ -11,9 +11,12 @@ install -m 0644 compose.yaml prometheus.yaml "$config/"
 sed 's|http://prometheus:9090|http://127.0.0.1:9090|' \
     "$assets/grafana/provisioning/datasources/prometheus.yaml" > "$config/grafana-datasource.yaml"
 install -m 0644 "$assets/grafana/provisioning/dashboards/ccrqs.yaml" "$config/grafana-dashboard-provider.yaml"
-if [ ! -e "$config/dashboards/ccrqs.json" ]; then
-    install -o deploy -g deploy -m 0644 "$assets/grafana/dashboards/ccrqs.json" "$config/dashboards/ccrqs.json"
-fi
+for dashboard in "$assets/grafana/dashboards/"*.json; do
+    destination="$config/dashboards/${dashboard##*/}"
+    if [ ! -e "$destination" ]; then
+        install -o deploy -g deploy -m 0644 "$dashboard" "$destination"
+    fi
+done
 if [ ! -s "$config/secrets/grafana-admin-password" ]; then
     staging=$(mktemp "$config/secrets/.grafana-password.XXXXXX")
     trap 'rm -f "$staging"' 0

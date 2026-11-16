@@ -3,6 +3,8 @@ from time import perf_counter
 from fastapi import Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
+from .study_metrics import study_metrics
+
 
 PROBE_PATHS = {"/health", "/metrics"}
 HTTP_METHODS = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}
@@ -50,5 +52,7 @@ def register_metrics(app, database_ready):
 
     @app.get("/metrics", include_in_schema=False)
     def metrics(request: Request):
-        database_up.set(int(database_ready(request.app.state.database_url)))
-        return Response(generate_latest(), headers={"Content-Type": CONTENT_TYPE_LATEST})
+        database_url = request.app.state.database_url
+        database_up.set(int(database_ready(database_url)))
+        return Response(generate_latest() + study_metrics(database_url),
+                        headers={"Content-Type": CONTENT_TYPE_LATEST})

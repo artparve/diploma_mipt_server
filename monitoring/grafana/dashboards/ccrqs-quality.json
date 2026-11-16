@@ -1,0 +1,261 @@
+{
+  "uid": "ccrqs-quality",
+  "title": "CCRQS · Качество эксперимента",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "15s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "tags": [
+    "CCRQS"
+  ],
+  "links": [
+    {
+      "title": "Здоровье сервиса",
+      "type": "link",
+      "url": "/d/ccrqs",
+      "icon": "dashboard"
+    },
+    {
+      "title": "Сбор экспертных оценок",
+      "type": "link",
+      "url": "/d/ccrqs-annotations",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ревью с валидной структурой",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "max": 100
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * ccrqs_schema_valid_reviews{synthetic=\"${synthetic}\"} / (sum without (status) (ccrqs_reviews_in_status{synthetic=\"${synthetic}\"}) > 0)",
+          "legendFormat": "Доля",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Доля импортированных ответов с JSON, прошедшим проверку схемы."
+    },
+    {
+      "id": 2,
+      "title": "Проверены на применимость A",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_patch_checks{synthetic=\"${synthetic}\",stage=\"A\",result=\"measured\"}",
+          "legendFormat": "Патчи",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Проверены на целевые тесты T",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_patch_checks{synthetic=\"${synthetic}\",stage=\"T\",result=\"measured\"}",
+          "legendFormat": "Патчи",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Распределение оценок H",
+      "type": "bargauge",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "none",
+          "noValue": "Нет данных"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ccrqs_h_scores{synthetic=\"${synthetic}\"}",
+          "legendFormat": "H={{score}} · {{rubric_version}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Только отправленные оценки со статусом completed. Версии шкал показаны отдельно.",
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 5,
+      "title": "Доля ответов с разбросом H ≥2",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "max": 100
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by (rubric_version) (ccrqs_h_review_groups{synthetic=\"${synthetic}\",spread=\"at_least_two\"}) / (sum by (rubric_version) (ccrqs_h_review_groups{synthetic=\"${synthetic}\"}) > 0)",
+          "legendFormat": "{{rubric_version}}"
+        }
+      ],
+      "description": "Среди ответов с ≥3 оценками H по одной версии шкалы. Разброс равен максимуму минус минимум."
+    },
+    {
+      "id": 6,
+      "title": "Патчи · A, T и среднее R",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ccrqs-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "max": 100
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * ccrqs_patch_checks{synthetic=\"${synthetic}\",stage=\"A\",result=\"passed\"} / ignoring(result) (ccrqs_patch_checks{synthetic=\"${synthetic}\",stage=\"A\",result=\"measured\"} > 0)",
+          "legendFormat": "A · применимость"
+        },
+        {
+          "refId": "B",
+          "expr": "100 * ccrqs_patch_checks{synthetic=\"${synthetic}\",stage=\"T\",result=\"passed\"} / ignoring(result) (ccrqs_patch_checks{synthetic=\"${synthetic}\",stage=\"T\",result=\"measured\"} > 0)",
+          "legendFormat": "T · целевые тесты"
+        },
+        {
+          "refId": "C",
+          "expr": "100 * ccrqs_patch_regression_retention_ratio{synthetic=\"${synthetic}\"}",
+          "legendFormat": "R · средняя доля регрессионных тестов"
+        }
+      ],
+      "description": "A среди патчей с измеренным A. T и R среди применимых патчей с соответствующим результатом."
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "synthetic",
+        "label": "Данные",
+        "type": "custom",
+        "query": "Синтетические : true,Исследовательские : false",
+        "current": {
+          "text": "Синтетические",
+          "value": "true",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "Синтетические",
+            "value": "true",
+            "selected": true
+          },
+          {
+            "text": "Исследовательские",
+            "value": "false",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  }
+}
