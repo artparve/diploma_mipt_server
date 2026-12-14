@@ -66,6 +66,7 @@ if [ ! -e /etc/mipt-site.env ]; then
     {
         printf 'CCRQS_DATABASE_URL=postgresql:///ccrqs\n'
         printf 'CCRQS_PUBLIC_ORIGIN=https://mipt.artparve.ru\n'
+        printf 'CCRQS_PRODUCER_ID=experiments\n'
         printf 'CCRQS_IMPORT_TOKEN=%s\n' "$(openssl rand -hex 32)"
         printf 'CCRQS_ADMIN_LOGIN=ccrqs-admin\n'
         printf 'CCRQS_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 20)"
@@ -73,6 +74,10 @@ if [ ! -e /etc/mipt-site.env ]; then
     mv "$env_staging" /etc/mipt-site.env
     trap - 0
     umask 022
+fi
+
+if ! grep -q '^CCRQS_PRODUCER_ID=' /etc/mipt-site.env; then
+    printf '\nCCRQS_PRODUCER_ID=experiments\n' >> /etc/mipt-site.env
 fi
 
 install -d -o deploy -g deploy -m 0755 /opt/mipt-site
