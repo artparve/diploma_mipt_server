@@ -2,12 +2,49 @@
 set -eu
 cd "$(dirname "$0")"
 
-apt-get update
-DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y --no-install-recommends \
-    postgresql python3-fastapi python3-uvicorn python3-psycopg python3-alembic python3-sqlalchemy python3-jsonschema \
-    docker.io docker-compose-v2 python3-prometheus-client
+exec 9>/run/lock/ccrqs-provision.lock
+flock 9
 
-systemctl start postgresql
+install_missing() {
+    set -- $(for package do
+        if ! dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then
+            printf '%s\n' "$package"
+        fi
+    done)
+    if [ "$#" -gt 0 ]; then
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$@"
+    fi
+}
+
+install_missing ca-certificates curl openssl postgresql sudo python3-fastapi python3-uvicorn $
+    python3-psycopg python3-alembic python3-sqlalchemy python3-jsonschema python3-prometheus-client
+
+if ! command -v docker >/dev/null; then
+    . /etc/os-release
+    test "$ID" = ubuntu
+    install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    chmod 0644 /etc/apt/keyrings/docker.asc
+    cat > /etc/apt/sources.list.d/docker.sources <<DOCKER
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: ${UBUNTU_CODENAME:-$VERSION_CODENAME}
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+DOCKER
+    install_missing docker-ce docker-ce-cli containerd.io docker-compose-plugin
+elif ! docker compose version >/dev/null 2>&1; then
+    if [ -e /etc/apt/sources.list.d/docker.sources ] || [ -e /etc/apt/sources.list.d/docker.list ]; then
+        install_missing docker-compose-plugin
+    else
+        install_missing docker-compose-v2
+    fi
+fi
+systemctl enable --now docker postgresql
+docker compose version
+
 if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'deploy'" | grep -qx 1; then
     runuser -u postgres -- createuser deploy
 fi
@@ -23,22 +60,29 @@ if [ ! -e /etc/mipt-site.env ]; then
     {
         printf 'CCRQS_DATABASE_URL=postgresql:///ccrqs\n'
         printf 'CCRQS_PUBLIC_ORIGIN=https://mipt.artparve.ru\n'
-        printf 'CCRQS_PRODUCER_ID=experiments\n'
         printf 'CCRQS_IMPORT_TOKEN=%s\n' "$(openssl rand -hex 32)"
         printf 'CCRQS_ADMIN_LOGIN=ccrqs-admin\n'
         printf 'CCRQS_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 20)"
     } > "$env_staging"
     mv "$env_staging" /etc/mipt-site.env
     trap - 0
+    umask 022
 fi
 
-install -d /etc/systemd/system/mipt-site.service.d
+install -d -o deploy -g deploy -m 0755 /opt/mipt-site
+install -d -m 0755 /etc/systemd/system/mipt-site.service.d
+if [ "$(systemctl show mipt-site.service -p LoadState --value)" = not-found ]; then
+    install -m 0644 mipt-site.service /etc/systemd/system/mipt-site.service
+fi
 install -m 0644 mipt-site.conf /etc/systemd/system/mipt-site.service.d/ccrqs.conf
-if [ ! -e /usr/local/sbin/mipt-deploy.legacy ]; then
-    cp -p /usr/local/sbin/mipt-deploy /usr/local/sbin/mipt-deploy.legacy
-fi
 install -m 0755 mipt-deploy.py /usr/local/sbin/mipt-deploy
-systemctl daemon-reload
 
+printf '%s\n' 'deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart mipt-site.service' > /run/ccrqs-site.sudoers
+visudo -cf /run/ccrqs-site.sudoers
+install -m 0440 /run/ccrqs-site.sudoers /etc/sudoers.d/ccrqs-site
+
+sh install-proxy.sh
+systemctl daemon-reload
+systemctl enable mipt-site
 assets="$(cd ../monitoring && pwd)"
 (cd monitoring && sh install.sh "$assets")

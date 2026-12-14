@@ -26,32 +26,6 @@ if [ ! -s "$config/secrets/grafana-admin-password" ]; then
     trap - 0
 fi
 
-# Gate the public path before enabling metrics in the application.
-if ! grep -Fqx '    respond /metrics* 404' /etc/caddy/Caddyfile; then
-    staging=$(mktemp /etc/caddy/.Caddyfile.ccrqs.XXXXXX)
-    trap 'rm -f "$staging"' 0
-    awk '
-        /^mipt[.]artparve[.]ru[[:space:]]*\{/ { site = 1 }
-        site && /^[[:space:]]*reverse_proxy 127[.]0[.]0[.]1:8000[[:space:]]*$/ {
-            print "    respond /metrics* 404"
-            found = 1
-        }
-        /^}/ { site = 0 }
-        { print }
-        END { if (!found) exit 1 }
-    ' /etc/caddy/Caddyfile > "$staging"
-    /usr/bin/caddy validate --config "$staging" --adapter caddyfile
-    cp -p /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-ccrqs-monitoring
-    install -m 0644 "$staging" /etc/caddy/Caddyfile
-    if ! systemctl reload caddy; then
-        cp -p /etc/caddy/Caddyfile.before-ccrqs-monitoring /etc/caddy/Caddyfile
-        systemctl reload caddy
-        exit 1
-    fi
-    rm -f "$staging"
-    trap - 0
-fi
-
 install -m 0644 ccrqs-monitoring.service /etc/systemd/system/ccrqs-monitoring.service
 visudo -cf ccrqs-monitoring.sudoers
 install -m 0440 ccrqs-monitoring.sudoers /etc/sudoers.d/ccrqs-monitoring
@@ -59,5 +33,7 @@ install -d -m 0755 /etc/systemd/system/mipt-site.service.d
 install -m 0644 mipt-site.conf /etc/systemd/system/mipt-site.service.d/monitoring.conf
 systemctl daemon-reload
 systemctl enable --now docker
-systemctl restart mipt-site
+if [ -d /opt/mipt-site/current ]; then
+    systemctl restart mipt-site
+fi
 systemctl enable --now ccrqs-monitoring.service

@@ -1,0 +1,14 @@
+[Unit]
+Description=CCRQS portal
+After=network.target
+ConditionPathIsDirectory=/opt/mipt-site/current
+
+[Service]
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/mipt-site
+ExecStart=/bin/false
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

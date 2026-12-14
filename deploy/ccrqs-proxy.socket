@@ -1,0 +1,11 @@
+[Unit]
+Description=CCRQS upstream for shared Docker Caddy
+After=docker.service
+Requires=docker.service
+
+[Socket]
+ListenStream=DOCKER_GATEWAY:8001
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish CCRQS in the shared Caddy
+After=docker.service ccrqs-proxy.socket
+Requires=docker.service ccrqs-proxy.socket
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ccrqs-caddy-sync
