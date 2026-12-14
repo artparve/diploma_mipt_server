@@ -33,7 +33,4 @@ install -d -m 0755 /etc/systemd/system/mipt-site.service.d
 install -m 0644 mipt-site.conf /etc/systemd/system/mipt-site.service.d/monitoring.conf
 systemctl daemon-reload
 systemctl enable --now docker
-if [ -d /opt/mipt-site/current ]; then
-    systemctl restart mipt-site
-fi
 systemctl enable --now ccrqs-monitoring.service

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -eu
 cd "$(dirname "$0")"
 
@@ -6,19 +6,25 @@ exec 9>/run/lock/ccrqs-provision.lock
 flock 9
 
 install_missing() {
-    set -- $(for package do
+    local package
+    local -a missing=()
+    for package in "$@"; do
         if ! dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then
-            printf '%s\n' "$package"
+            missing+=("$package")
         fi
-    done)
-    if [ "$#" -gt 0 ]; then
+    done
+    if (( ${#missing[@]} )); then
         apt-get update
-        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$@"
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
     fi
 }
 
-install_missing ca-certificates curl openssl postgresql sudo python3-fastapi python3-uvicorn $
-    python3-psycopg python3-alembic python3-sqlalchemy python3-jsonschema python3-prometheus-client
+packages=(
+    ca-certificates curl openssl postgresql sudo
+    python3-fastapi python3-uvicorn python3-psycopg python3-alembic
+    python3-sqlalchemy python3-jsonschema python3-prometheus-client
+)
+install_missing "${packages[@]}"
 
 if ! command -v docker >/dev/null; then
     . /etc/os-release
