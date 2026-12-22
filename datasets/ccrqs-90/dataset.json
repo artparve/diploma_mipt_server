@@ -1,0 +1,121 @@
+{
+  "dataset_id": "ccrqs-90-v1",
+  "name": "CCRQS 90",
+  "purpose": "pilot",
+  "example_count": 90,
+  "projects": {
+    "tqdm": 4,
+    "black": 17,
+    "thefuck": 9,
+    "youtube-dl": 8,
+    "django": 26,
+    "sympy": 25,
+    "cookiecutter": 1
+  },
+  "source": {
+    "kind": "multiple_benchmarks",
+    "url": null,
+    "commit": null
+  },
+  "source_counts": {
+    "BugsInPy": 30,
+    "SWE-bench Verified": 51,
+    "PyBugHive": 9
+  },
+  "sources": [
+    {
+      "name": "BugsInPy",
+      "url": "https://github.com/soarsmu/BugsInPy",
+      "commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd"
+    },
+    {
+      "name": "SWE-bench Verified",
+      "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified",
+      "commit": "c104f840cc67f8b6eec6f759ebc8b2693d585d4a"
+    },
+    {
+      "name": "PyBugHive",
+      "url": "https://github.com/pybughive/pybughive",
+      "commit": "b62d56c19395c31eda9b9071ed6ad79cbf07f990"
+    }
+  ],
+  "origin_datasets": [
+    {
+      "dataset_id": "ccrqs-pilot-30-v1",
+      "commit": "66e5170194aaa7a562af664139b1301db524368f",
+      "path": "datasets/ccrqs-pilot-30",
+      "example_count": 30,
+      "test_profile": "pilot-30",
+      "sha256": {
+        "examples.jsonl": "d202ca9dd07609860bdf314d6d9159e8958c8f9538e979c51fb1b332ea992d1f",
+        "references.jsonl": "7b8d21fb479258e8c9d1a05edf742cc8cf8bcf4d89db79787defb083ccd7a8bb",
+        "test-results.jsonl": "e5c9804b3649be90e1421ecef5ce03e86f139a2e0b4f61c2dc3098ec457c7060",
+        "selection.jsonl": "f3e14b0d8ea2dab28113d97dd9dd95142357ac3d37861ac4feaec11818c71200"
+      }
+    },
+    {
+      "dataset_id": "ccrqs-extension-60-v1",
+      "commit": "d5a8a2c1abfd75af4ffedf052091d8b0b1dfa35f",
+      "path": "datasets/ccrqs-extension-60",
+      "example_count": 60,
+      "test_profile": "extension-60",
+      "sha256": {
+        "examples.jsonl": "fbba8aee1dea36397dded9db126698fdfeaa4c46a1647239a050cee757719150",
+        "references.jsonl": "6c2509e4f21b769b2365198d8e516c56d6e53d130b0eb6954e6a146855ff7776",
+        "test-results.jsonl": "b48376516a0da87040786f8a51165396c8034d676fba3d872e248f5ec0a565c6",
+        "selection.jsonl": "23a273a83aa06649106139e6e352a1ee8d740343d53fa01f95d87ad5d7240595"
+      }
+    }
+  ],
+  "test_environment": {
+    "kind": "per_task_profile",
+    "selector": "test_profile"
+  },
+  "test_environments": {
+    "pilot-30": {
+      "python": "Python 3.11.15",
+      "pytest": "7.4.4",
+      "platform": "linux",
+      "timezone": "UTC",
+      "locale": "C.UTF-8",
+      "pythonhashseed": "0",
+      "auto_load_pytest_plugins": false,
+      "explicit_pytest_plugins": [
+        "pytest_mock"
+      ],
+      "image": "ccrqs-pilot-verification:py311",
+      "image_id": "sha256:d2e593a8e4bd7ecfecc4bc97be40fa071b17e4f10873410f60ed5c038097cdc0",
+      "lock_file": "requirements.pilot30.lock.txt",
+      "dockerfile": "Dockerfile.pilot30"
+    },
+    "extension-60": {
+      "python": "Python 3.11.15",
+      "pytest": "7.4.4",
+      "platform": "linux",
+      "timezone": "UTC",
+      "locale": "C.UTF-8",
+      "pythonhashseed": "0",
+      "auto_load_pytest_plugins": false,
+      "explicit_pytest_plugins": [
+        "pytest_mock"
+      ],
+      "django_runner": "Django runtests.py with XMLTestRunner",
+      "image_id": "sha256:08eb26baa155283f5ce3a879c483bb55dab9e520690ceff5f69a2bb06adfb966",
+      "image": "ccrqs-extension-verification:py311",
+      "lock_file": "requirements.lock.txt",
+      "dockerfile": "Dockerfile"
+    }
+  },
+  "sha256": {
+    "examples.jsonl": "12a592ec9e8cb5315b024fd2991a1ae148145ee34e732ebecb62a9c777964dda",
+    "references.jsonl": "18c55222d5b9be2ac95622cb441e58f098a68bbca6a5bd8ddbe525555a7ef73d",
+    "test-results.jsonl": "6b151754fc3294f2f46c6c3c83b582e2a250e0d626804b5b64654a840a6c414e",
+    "selection.jsonl": "06210be56cfd721554d180efbc415c4c98690f71495495cb145adb851ef57295",
+    "prompt.txt": "d7cffc595eaef675bdc5e840b6ecf60dc38c0038d6a2e03064b0321c5e9ab7d8",
+    "review_response_v4.schema.json": "9edb64abff20e534f02bc19574123c17e988ca907d6d43fdd827777c98382447",
+    "requirements.lock.txt": "6cc5eff675bd2a0aa7b7cc965fd90dd888993be25317a5d07122974059ab46cc",
+    "requirements.pilot30.lock.txt": "2702a00fa25a37eb1864a0c144f645cc9f28f2bbfa3ca166b6c969a389ff4111",
+    "Dockerfile": "56efaaf979db41216d610f4cb4c2449b93e659ee669e1f94de166c573501de8f",
+    "Dockerfile.pilot30": "8e8fa4dc675326a2a2e3c7d21d9ca9f4705559564a9a3e71b6c4d52e4a1bc3c2"
+  }
+}

@@ -1,0 +1,13 @@
+Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.
+
+For a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.
+
+If you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/{path} and +++ b/{path}, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.
+
+Return one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.
+
+Repository: {project}
+File: {path}
+<source>
+{code}
+</source>
