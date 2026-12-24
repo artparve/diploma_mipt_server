@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15569",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-15569",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/db/models/query_utils.py and +++ b/django/db/models/query_utils.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/db/models/query_utils.py\n<source>\n 209 |         return lookup\n 210 | \n 211 |     @classmethod\n 212 |     def _unregister_lookup(cls, lookup, lookup_name=None):\n 213 |         \"\"\"\n 214 |         Remove given lookup from cls lookups. For use in tests only as it's\n 215 |         not thread-safe.\n 216 |         \"\"\"\n 217 |         if lookup_name is None:\n 218 |             lookup_name = lookup.lookup_name\n 219 |         del cls.class_lookups[lookup_name]\n 220 | \n 221 | \n 222 | def select_related_descend(field, restricted, requested, load_fields, reverse=False):\n 223 |     \"\"\"\n 224 |     Return True if this field should be used to descend deeper for\n 225 |     select_related() purposes. Used by both the query construction code\n 226 |     (compiler.get_related_selections()) and the model instance creation code\n 227 |     (compiler.klass_info).\n 228 | \n 229 |     Arguments:\n 230 |      * field - the field to be checked\n 231 |      * restricted - a boolean field, indicating if the field list has been\n</source>\n",
+  "prompt_sha256": "285f3fe3b3a6cd930b30808e5e03a40763daddc69620484d16c0e0b7c6ac5f85",
+  "format_sha256": "2e6429762bffeb33a2be0ec8694efb4b21e4348faa7b2e5c57f6e8169b3aaee4",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:36:46.766563+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:37:18.625424154Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/models/query_utils.py\",\n            \"line_start\": 217,\n            \"line_end\": 219,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В данном коде отсутствует проверка на наличие ключа `lookup_name` в словаре `cls.class_lookups` перед его удалением. Если ключ не существует, это приведет к KeyError при выполнении `del cls.class_lookups[lookup_name]`.\\n\\nПричина: Метод `_unregister_lookup` удаляет элемент из словаря без предварительной проверки его существования. Это может вызвать исключение в случае, если `lookup_name` не найден в словаре.\\n\\nПоследствия: При попытке удалить несуществующий ключ программа выбросит `KeyError`, что приведет к остановке выполнения кода и возможной потере данных в случае использования в тестах или других критичных сценариях.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 31858312955,
+        "load_duration": 558927,
+        "prompt_eval_count": 1089,
+        "prompt_eval_cached_count": 673,
+        "prompt_eval_duration": 5170371000,
+        "eval_count": 271,
+        "eval_duration": 26606696000
+      },
+      "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/models/query_utils.py\",\n            \"line_start\": 217,\n            \"line_end\": 219,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В данном коде отсутствует проверка на наличие ключа `lookup_name` в словаре `cls.class_lookups` перед его удалением. Если ключ не существует, это приведет к KeyError при выполнении `del cls.class_lookups[lookup_name]`.\\n\\nПричина: Метод `_unregister_lookup` удаляет элемент из словаря без предварительной проверки его существования. Это может вызвать исключение в случае, если `lookup_name` не найден в словаре.\\n\\nПоследствия: При попытке удалить несуществующий ключ программа выбросит `KeyError`, что приведет к остановке выполнения кода и возможной потере данных в случае использования в тестах или других критичных сценариях.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/db/models/query_utils.py",
+            "line_start": 217,
+            "line_end": 219,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В данном коде отсутствует проверка на наличие ключа `lookup_name` в словаре `cls.class_lookups` перед его удалением. Если ключ не существует, это приведет к KeyError при выполнении `del cls.class_lookups[lookup_name]`.\n\nПричина: Метод `_unregister_lookup` удаляет элемент из словаря без предварительной проверки его существования. Это может вызвать исключение в случае, если `lookup_name` не найден в словаре.\n\nПоследствия: При попытке удалить несуществующий ключ программа выбросит `KeyError`, что приведет к остановке выполнения кода и возможной потере данных в случае использования в тестах или других критичных сценариях.",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:37:18.625905+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:37:18.625424154Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/models/query_utils.py\",\n            \"line_start\": 217,\n            \"line_end\": 219,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В данном коде отсутствует проверка на наличие ключа `lookup_name` в словаре `cls.class_lookups` перед его удалением. Если ключ не существует, это приведет к KeyError при выполнении `del cls.class_lookups[lookup_name]`.\\n\\nПричина: Метод `_unregister_lookup` удаляет элемент из словаря без предварительной проверки его существования. Это может вызвать исключение в случае, если `lookup_name` не найден в словаре.\\n\\nПоследствия: При попытке удалить несуществующий ключ программа выбросит `KeyError`, что приведет к остановке выполнения кода и возможной потере данных в случае использования в тестах или других критичных сценариях.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 31858312955,
+    "load_duration": 558927,
+    "prompt_eval_count": 1089,
+    "prompt_eval_cached_count": 673,
+    "prompt_eval_duration": 5170371000,
+    "eval_count": 271,
+    "eval_duration": 26606696000
+  },
+  "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/models/query_utils.py\",\n            \"line_start\": 217,\n            \"line_end\": 219,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В данном коде отсутствует проверка на наличие ключа `lookup_name` в словаре `cls.class_lookups` перед его удалением. Если ключ не существует, это приведет к KeyError при выполнении `del cls.class_lookups[lookup_name]`.\\n\\nПричина: Метод `_unregister_lookup` удаляет элемент из словаря без предварительной проверки его существования. Это может вызвать исключение в случае, если `lookup_name` не найден в словаре.\\n\\nПоследствия: При попытке удалить несуществующий ключ программа выбросит `KeyError`, что приведет к остановке выполнения кода и возможной потере данных в случае использования в тестах или других критичных сценариях.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/db/models/query_utils.py",
+        "line_start": 217,
+        "line_end": 219,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В данном коде отсутствует проверка на наличие ключа `lookup_name` в словаре `cls.class_lookups` перед его удалением. Если ключ не существует, это приведет к KeyError при выполнении `del cls.class_lookups[lookup_name]`.\n\nПричина: Метод `_unregister_lookup` удаляет элемент из словаря без предварительной проверки его существования. Это может вызвать исключение в случае, если `lookup_name` не найден в словаре.\n\nПоследствия: При попытке удалить несуществующий ключ программа выбросит `KeyError`, что приведет к остановке выполнения кода и возможной потере данных в случае использования в тестах или других критичных сценариях.",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

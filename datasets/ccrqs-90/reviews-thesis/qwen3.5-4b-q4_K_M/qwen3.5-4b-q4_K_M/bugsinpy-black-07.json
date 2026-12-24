@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-07",
+  "review_id": "qwen3.5-4b-q4_K_M-d7cffc595eae-json_schema:bugsinpy-black-07",
+  "run_id": "qwen3.5-4b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/black.py and +++ b/black.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: black.py\n<source>\n2713 | def normalize_invisible_parens(node: Node, parens_after: Set[str]) -> None:\n2714 |     \"\"\"Make existing optional parentheses invisible or create new ones.\n2715 | \n2716 |     `parens_after` is a set of string leaf values immeditely after which parens\n2717 |     should be put.\n2718 | \n2719 |     Standardizes on visible parentheses for single-element tuples, and keeps\n2720 |     existing visible parentheses for other tuples and generator expressions.\n2721 |     \"\"\"\n2722 |     for pc in list_comments(node.prefix, is_endmarker=False):\n2723 |         if pc.value in FMT_OFF:\n2724 |             # This `node` has a prefix with `# fmt: off`, don't mess with parens.\n2725 |             return\n2726 | \n2727 |     check_lpar = False\n2728 |     for index, child in enumerate(list(node.children)):\n2729 |         if check_lpar:\n2730 |             if child.type == syms.atom:\n2731 |                 if maybe_make_parens_invisible_in_atom(child, parent=node):\n2732 |                     lpar = Leaf(token.LPAR, \"\")\n2733 |                     rpar = Leaf(token.RPAR, \"\")\n2734 |                     index = child.remove() or 0\n2735 |                     node.insert_child(index, Node(syms.atom, [lpar, child, rpar]))\n2736 |             elif is_one_tuple(child):\n2737 |                 # wrap child in visible parentheses\n2738 |                 lpar = Leaf(token.LPAR, \"(\")\n2739 |                 rpar = Leaf(token.RPAR, \")\")\n2740 |                 child.remove()\n2741 |                 node.insert_child(index, Node(syms.atom, [lpar, child, rpar]))\n2742 |             elif node.type == syms.import_from:\n2743 |                 # \"import from\" nodes store parentheses directly as part of\n2744 |                 # the statement\n2745 |                 if child.type == token.LPAR:\n2746 |                     # make parentheses invisible\n2747 |                     child.value = \"\"  # type: ignore\n2748 |                     node.children[-1].value = \"\"  # type: ignore\n2749 |                 elif child.type != token.STAR:\n2750 |                     # insert invisible parentheses\n2751 |                     node.insert_child(index, Leaf(token.LPAR, \"\"))\n2752 |                     node.append_child(Leaf(token.RPAR, \"\"))\n2753 |                 break\n2754 | \n2755 |             elif not (isinstance(child, Leaf) and is_multiline_string(child)):\n2756 |                 # wrap child in invisible parentheses\n2757 |                 lpar = Leaf(token.LPAR, \"\")\n2758 |                 rpar = Leaf(token.RPAR, \"\")\n2759 |                 index = child.remove() or 0\n2760 |                 node.insert_child(index, Node(syms.atom, [lpar, child, rpar]))\n2761 | \n2762 |         check_lpar = isinstance(child, Leaf) and child.value in parens_after\n2763 | \n</source>\n",
+  "prompt_sha256": "c297085e7f6dd19aa3d54ae097c0c9e8c276cd301403852d9ca7374e0b21ac4c",
+  "format_sha256": "9c9db7c8a420c7d4a1314508cdefb6dcaef296d4d2d708e9ca218c79d58bbd14",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T13:08:05.139922+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen3.5:4b-q4_K_M",
+        "created_at": "2026-12-23T13:08:23.45645992Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2749,\n      \"line_end\": 2753,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В цикле обработки `import from` при проверке условия `child.type != token.STAR` не проверяется тип `child`. Если `child` является узлом (Node), а не листом (Leaf), вызов `node.insert_child(index, Leaf(token.LPAR, \\\"\\\"))` может привести к логической ошибке или непредвиденному поведению, так как контекст предполагает работу с конкретными типами элементов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 18315901013,
+        "load_duration": 627432,
+        "prompt_eval_count": 1022,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration": 7030812000,
+        "eval_count": 197,
+        "eval_duration": 11219309000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2749,\n      \"line_end\": 2753,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В цикле обработки `import from` при проверке условия `child.type != token.STAR` не проверяется тип `child`. Если `child` является узлом (Node), а не листом (Leaf), вызов `node.insert_child(index, Leaf(token.LPAR, \\\"\\\"))` может привести к логической ошибке или непредвиденному поведению, так как контекст предполагает работу с конкретными типами элементов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "black.py",
+            "line_start": 2749,
+            "line_end": 2753,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "В цикле обработки `import from` при проверке условия `child.type != token.STAR` не проверяется тип `child`. Если `child` является узлом (Node), а не листом (Leaf), вызов `node.insert_child(index, Leaf(token.LPAR, \"\"))` может привести к логической ошибке или непредвиденному поведению, так как контекст предполагает работу с конкретными типами элементов.",
+            "proposed_patch": null,
+            "confidence": 0.85
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T13:08:23.456995+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "created_at": "2026-12-23T13:08:23.45645992Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2749,\n      \"line_end\": 2753,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В цикле обработки `import from` при проверке условия `child.type != token.STAR` не проверяется тип `child`. Если `child` является узлом (Node), а не листом (Leaf), вызов `node.insert_child(index, Leaf(token.LPAR, \\\"\\\"))` может привести к логической ошибке или непредвиденному поведению, так как контекст предполагает работу с конкретными типами элементов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 18315901013,
+    "load_duration": 627432,
+    "prompt_eval_count": 1022,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 7030812000,
+    "eval_count": 197,
+    "eval_duration": 11219309000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2749,\n      \"line_end\": 2753,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В цикле обработки `import from` при проверке условия `child.type != token.STAR` не проверяется тип `child`. Если `child` является узлом (Node), а не листом (Leaf), вызов `node.insert_child(index, Leaf(token.LPAR, \\\"\\\"))` может привести к логической ошибке или непредвиденному поведению, так как контекст предполагает работу с конкретными типами элементов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "black.py",
+        "line_start": 2749,
+        "line_end": 2753,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "В цикле обработки `import from` при проверке условия `child.type != token.STAR` не проверяется тип `child`. Если `child` является узлом (Node), а не листом (Leaf), вызов `node.insert_child(index, Leaf(token.LPAR, \"\"))` может привести к логической ошибке или непредвиденному поведению, так как контекст предполагает работу с конкретными типами элементов.",
+        "proposed_patch": null,
+        "confidence": 0.85
+      }
+    ]
+  }
+}

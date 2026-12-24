@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15731",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:swebench-django-django-15731",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/db/models/manager.py and +++ b/django/db/models/manager.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/db/models/manager.py\n<source>\n   1 | import copy\n   2 | import inspect\n   3 | from importlib import import_module\n   4 | \n   5 | from django.db import router\n   6 | from django.db.models.query import QuerySet\n   7 | \n   8 | \n   9 | class BaseManager:\n  10 |     # To retain order, track each time a Manager instance is created.\n  11 |     creation_counter = 0\n  12 | \n  13 |     # Set to True for the 'objects' managers that are automatically created.\n  14 |     auto_created = False\n  15 | \n  16 |     #: If set to True the manager will be serialized into migrations and will\n  17 |     #: thus be available in e.g. RunPython operations.\n  18 |     use_in_migrations = False\n  19 | \n  20 |     def __new__(cls, *args, **kwargs):\n  21 |         # Capture the arguments to make returning them trivial.\n  22 |         obj = super().__new__(cls)\n  23 |         obj._constructor_args = (args, kwargs)\n  24 |         return obj\n  25 | \n  26 |     def __init__(self):\n  27 |         super().__init__()\n  28 |         self._set_creation_counter()\n  29 |         self.model = None\n  30 |         self.name = None\n  31 |         self._db = None\n  32 |         self._hints = {}\n  33 | \n  34 |     def __str__(self):\n  35 |         \"\"\"Return \"app_label.model_label.manager_name\".\"\"\"\n  36 |         return \"%s.%s\" % (self.model._meta.label, self.name)\n  37 | \n  38 |     def __class_getitem__(cls, *args, **kwargs):\n  39 |         return cls\n  40 | \n  41 |     def deconstruct(self):\n  42 |         \"\"\"\n  43 |         Return a 5-tuple of the form (as_manager (True), manager_class,\n  44 |         queryset_class, args, kwargs).\n  45 | \n  46 |         Raise a ValueError if the manager is dynamically generated.\n  47 |         \"\"\"\n  48 |         qs_class = self._queryset_class\n  49 |         if getattr(self, \"_built_with_as_manager\", False):\n  50 |             # using MyQuerySet.as_manager()\n  51 |             return (\n  52 |                 True,  # as_manager\n  53 |                 None,  # manager_class\n  54 |                 \"%s.%s\" % (qs_class.__module__, qs_class.__name__),  # qs_class\n  55 |                 None,  # args\n  56 |                 None,  # kwargs\n  57 |             )\n  58 |         else:\n  59 |             module_name = self.__module__\n  60 |             name = self.__class__.__name__\n  61 |             # Make sure it's actually there and not an inner class\n  62 |             module = import_module(module_name)\n  63 |             if not hasattr(module, name):\n  64 |                 raise ValueError(\n  65 |                     \"Could not find manager %s in %s.\\n\"\n  66 |                     \"Please note that you need to inherit from managers you \"\n  67 |                     \"dynamically generated with 'from_queryset()'.\"\n  68 |                     % (name, module_name)\n  69 |                 )\n  70 |             return (\n  71 |                 False,  # as_manager\n  72 |                 \"%s.%s\" % (module_name, name),  # manager_class\n  73 |                 None,  # qs_class\n  74 |                 self._constructor_args[0],  # args\n  75 |                 self._constructor_args[1],  # kwargs\n  76 |             )\n  77 | \n  78 |     def check(self, **kwargs):\n  79 |         return []\n  80 | \n  81 |     @classmethod\n  82 |     def _get_queryset_methods(cls, queryset_class):\n  83 |         def create_method(name, method):\n  84 |             def manager_method(self, *args, **kwargs):\n  85 |                 return getattr(self.get_queryset(), name)(*args, **kwargs)\n  86 | \n  87 |             manager_method.__name__ = method.__name__\n  88 |             manager_method.__doc__ = method.__doc__\n  89 |             return manager_method\n  90 | \n  91 |         new_methods = {}\n  92 |         for name, method in inspect.getmembers(\n  93 |             queryset_class, predicate=inspect.isfunction\n  94 |         ):\n  95 |             # Only copy missing methods.\n  96 |             if hasattr(cls, name):\n  97 |                 continue\n  98 |             # Only copy public methods or methods with the attribute\n  99 |             # queryset_only=False.\n</source>\n",
+  "prompt_sha256": "055e1a66d13c6114b59480258b84a8d4453ffd6e0ab49501697e4e3265cce813",
+  "format_sha256": "1bfe2d092e8322bab19113d6c73917219195b9b26e867fa5068e91eda5f7faa4",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T14:02:58.146590+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T14:03:45.114996672Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/manager.py\",\n      \"line_start\": 36,\n      \"line_end\": 36,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод __str__ обращается к атрибуту self.model._meta.label, однако в __init__ (строки 26-32) атрибут self.model инициализируется как None. Если объект Manager был создан, но модель еще не назначена, это приведет к AttributeError.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 46967890658,
+        "load_duration": 685950,
+        "prompt_eval_count": 1513,
+        "prompt_eval_cached_count": 91,
+        "prompt_eval_duration": 28307229000,
+        "eval_count": 173,
+        "eval_duration": 18421783000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/manager.py\",\n      \"line_start\": 36,\n      \"line_end\": 36,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод __str__ обращается к атрибуту self.model._meta.label, однако в __init__ (строки 26-32) атрибут self.model инициализируется как None. Если объект Manager был создан, но модель еще не назначена, это приведет к AttributeError.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/db/models/manager.py",
+            "line_start": 36,
+            "line_end": 36,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Метод __str__ обращается к атрибуту self.model._meta.label, однако в __init__ (строки 26-32) атрибут self.model инициализируется как None. Если объект Manager был создан, но модель еще не назначена, это приведет к AttributeError.",
+            "proposed_patch": null,
+            "confidence": 1
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T14:03:45.115730+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T14:03:45.114996672Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/manager.py\",\n      \"line_start\": 36,\n      \"line_end\": 36,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод __str__ обращается к атрибуту self.model._meta.label, однако в __init__ (строки 26-32) атрибут self.model инициализируется как None. Если объект Manager был создан, но модель еще не назначена, это приведет к AttributeError.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 46967890658,
+    "load_duration": 685950,
+    "prompt_eval_count": 1513,
+    "prompt_eval_cached_count": 91,
+    "prompt_eval_duration": 28307229000,
+    "eval_count": 173,
+    "eval_duration": 18421783000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/manager.py\",\n      \"line_start\": 36,\n      \"line_end\": 36,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод __str__ обращается к атрибуту self.model._meta.label, однако в __init__ (строки 26-32) атрибут self.model инициализируется как None. Если объект Manager был создан, но модель еще не назначена, это приведет к AttributeError.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/db/models/manager.py",
+        "line_start": 36,
+        "line_end": 36,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Метод __str__ обращается к атрибуту self.model._meta.label, однако в __init__ (строки 26-32) атрибут self.model инициализируется как None. Если объект Manager был создан, но модель еще не назначена, это приведет к AttributeError.",
+        "proposed_patch": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

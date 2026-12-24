@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-thefuck-22",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:bugsinpy-thefuck-22",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/thefuck/types.py and +++ b/thefuck/types.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: thefuck\nFile: thefuck/types.py\n<source>\n   1 | from collections import namedtuple\n   2 | from traceback import format_stack\n   3 | from .logs import debug\n   4 | \n   5 | Command = namedtuple('Command', ('script', 'stdout', 'stderr'))\n   6 | \n   7 | Rule = namedtuple('Rule', ('name', 'match', 'get_new_command',\n   8 |                            'enabled_by_default', 'side_effect',\n   9 |                            'priority', 'requires_output'))\n  10 | \n  11 | class CorrectedCommand(object):\n  12 |     def __init__(self, script, side_effect, priority):\n  13 |         self.script = script\n  14 |         self.side_effect = side_effect\n  15 |         self.priority = priority\n  16 | \n  17 |     def __eq__(self, other):\n  18 |         \"\"\"Ignores `priority` field.\"\"\"\n  19 |         if isinstance(other, CorrectedCommand):\n  20 |             return (other.script, other.side_effect) ==\\\n  21 |                    (self.script, self.side_effect)\n  22 |         else:\n  23 |             return False\n  24 | \n  25 |     def __hash__(self):\n  26 |         return (self.script, self.side_effect).__hash__()\n  27 | \n  28 |     def __repr__(self):\n  29 |         return 'CorrectedCommand(script={}, side_effect={}, priority={})'.format(\n  30 |             self.script, self.side_effect, self.priority)\n  31 | \n  32 | \n  33 | class RulesNamesList(list):\n  34 |     \"\"\"Wrapper a top of list for storing rules names.\"\"\"\n  35 | \n  36 |     def __contains__(self, item):\n  37 |         return super(RulesNamesList, self).__contains__(item.name)\n  38 | \n  39 | \n  40 | class Settings(dict):\n  41 |     def __getattr__(self, item):\n  42 |         return self.get(item)\n  43 | \n  44 |     def update(self, **kwargs):\n  45 |         \"\"\"\n  46 |         Returns new settings with values from `kwargs` for unset settings.\n  47 |         \"\"\"\n  48 |         conf = dict(kwargs)\n  49 |         conf.update(self)\n  50 |         return Settings(conf)\n  51 | \n  52 | \n  53 | class SortedCorrectedCommandsSequence(object):\n  54 |     \"\"\"List-like collection/wrapper around generator, that:\n  55 | \n  56 |     - immediately gives access to the first commands through [];\n  57 |     - realises generator and sorts commands on first access to other\n  58 |       commands through [], or when len called.\n  59 | \n  60 |     \"\"\"\n  61 | \n  62 |     def __init__(self, commands, settings):\n  63 |         self._settings = settings\n  64 |         self._commands = commands\n  65 |         self._cached = self._realise_first()\n  66 |         self._realised = False\n  67 | \n  68 |     def _realise_first(self):\n  69 |         try:\n  70 |             return [next(self._commands)]\n  71 |         except StopIteration:\n  72 |             return []\n  73 | \n  74 |     def _remove_duplicates(self, corrected_commands):\n  75 |         \"\"\"Removes low-priority duplicates.\"\"\"\n  76 |         commands = {command\n  77 |                     for command in sorted(corrected_commands,\n  78 |                                           key=lambda command: -command.priority)\n  79 |                     if command.script != self._cached[0]}\n  80 |         return commands\n  81 | \n  82 |     def _realise(self):\n  83 |         \"\"\"Realises generator, removes duplicates and sorts commands.\"\"\"\n  84 |         commands = self._remove_duplicates(self._commands)\n  85 |         self._cached = [self._cached[0]] + sorted(\n  86 |             commands, key=lambda corrected_command: corrected_command.priority)\n  87 |         self._realised = True\n  88 |         debug('SortedCommandsSequence was realised with: {}, after: {}'.format(\n  89 |             self._cached, '\\n'.join(format_stack())), self._settings)\n  90 | \n  91 |     def __getitem__(self, item):\n  92 |         if item != 0 and not self._realised:\n  93 |             self._realise()\n  94 |         return self._cached[item]\n  95 | \n  96 |     def __bool__(self):\n  97 |         return bool(self._cached)\n  98 | \n  99 |     def __len__(self):\n 100 |         if not self._realised:\n 101 |             self._realise()\n 102 |         return len(self._cached)\n 103 | \n 104 |     def __iter__(self):\n 105 |         if not self._realised:\n 106 |             self._realise()\n 107 |         return iter(self._cached)\n</source>\n",
+  "prompt_sha256": "47dac2a965715399f774eda3132b1709da6bc64ad27e400bfee54ae51a3fdfa9",
+  "format_sha256": "4facd879e65dbcf535eed0df8698c9dd616e4e71fccc466575f1db0a21e79278",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T13:37:10.569074+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T13:38:09.624087471Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"thefuck/types.py\",\n   \"line_start\": 26,\n   \"line_end\": 26,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `__hash__` вызывает `__hash__()` у кортежа, что приведет к ошибке `TypeError`, так как кортеж не имеет метода `__hash__` (он использует `__hash__` самого объекта кортежа). Правильный способ — просто вернуть хеш кортежа.\",\n   \"proposed_patch\": \"--- a/thefuck/types.py\\n+++ b/thefuck/types.py\\n@@ -24,7 +24,7 @@\\n \\n     def __hash__(self):\\n-        return (self.script, self.side_effect).__hash__()\\n+        return hash((self.script, self.side_effect))\\n \\n     def __repr__(self):\",\n   \"confidence\": 1.0\n  }\n ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 59054501629,
+        "load_duration": 951881,
+        "prompt_eval_count": 1566,
+        "prompt_eval_cached_count": 84,
+        "prompt_eval_duration": 29530698000,
+        "eval_count": 265,
+        "eval_duration": 29378255000
+      },
+      "raw_response": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"thefuck/types.py\",\n   \"line_start\": 26,\n   \"line_end\": 26,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `__hash__` вызывает `__hash__()` у кортежа, что приведет к ошибке `TypeError`, так как кортеж не имеет метода `__hash__` (он использует `__hash__` самого объекта кортежа). Правильный способ — просто вернуть хеш кортежа.\",\n   \"proposed_patch\": \"--- a/thefuck/types.py\\n+++ b/thefuck/types.py\\n@@ -24,7 +24,7 @@\\n \\n     def __hash__(self):\\n-        return (self.script, self.side_effect).__hash__()\\n+        return hash((self.script, self.side_effect))\\n \\n     def __repr__(self):\",\n   \"confidence\": 1.0\n  }\n ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "thefuck/types.py",
+            "line_start": 26,
+            "line_end": 26,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Метод `__hash__` вызывает `__hash__()` у кортежа, что приведет к ошибке `TypeError`, так как кортеж не имеет метода `__hash__` (он использует `__hash__` самого объекта кортежа). Правильный способ — просто вернуть хеш кортежа.",
+            "proposed_patch": "--- a/thefuck/types.py\n+++ b/thefuck/types.py\n@@ -24,7 +24,7 @@\n \n     def __hash__(self):\n-        return (self.script, self.side_effect).__hash__()\n+        return hash((self.script, self.side_effect))\n \n     def __repr__(self):",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T13:38:09.624614+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T13:38:09.624087471Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"thefuck/types.py\",\n   \"line_start\": 26,\n   \"line_end\": 26,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `__hash__` вызывает `__hash__()` у кортежа, что приведет к ошибке `TypeError`, так как кортеж не имеет метода `__hash__` (он использует `__hash__` самого объекта кортежа). Правильный способ — просто вернуть хеш кортежа.\",\n   \"proposed_patch\": \"--- a/thefuck/types.py\\n+++ b/thefuck/types.py\\n@@ -24,7 +24,7 @@\\n \\n     def __hash__(self):\\n-        return (self.script, self.side_effect).__hash__()\\n+        return hash((self.script, self.side_effect))\\n \\n     def __repr__(self):\",\n   \"confidence\": 1.0\n  }\n ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 59054501629,
+    "load_duration": 951881,
+    "prompt_eval_count": 1566,
+    "prompt_eval_cached_count": 84,
+    "prompt_eval_duration": 29530698000,
+    "eval_count": 265,
+    "eval_duration": 29378255000
+  },
+  "raw_response": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"thefuck/types.py\",\n   \"line_start\": 26,\n   \"line_end\": 26,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `__hash__` вызывает `__hash__()` у кортежа, что приведет к ошибке `TypeError`, так как кортеж не имеет метода `__hash__` (он использует `__hash__` самого объекта кортежа). Правильный способ — просто вернуть хеш кортежа.\",\n   \"proposed_patch\": \"--- a/thefuck/types.py\\n+++ b/thefuck/types.py\\n@@ -24,7 +24,7 @@\\n \\n     def __hash__(self):\\n-        return (self.script, self.side_effect).__hash__()\\n+        return hash((self.script, self.side_effect))\\n \\n     def __repr__(self):\",\n   \"confidence\": 1.0\n  }\n ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "thefuck/types.py",
+        "line_start": 26,
+        "line_end": 26,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Метод `__hash__` вызывает `__hash__()` у кортежа, что приведет к ошибке `TypeError`, так как кортеж не имеет метода `__hash__` (он использует `__hash__` самого объекта кортежа). Правильный способ — просто вернуть хеш кортежа.",
+        "proposed_patch": "--- a/thefuck/types.py\n+++ b/thefuck/types.py\n@@ -24,7 +24,7 @@\n \n     def __hash__(self):\n-        return (self.script, self.side_effect).__hash__()\n+        return hash((self.script, self.side_effect))\n \n     def __repr__(self):",
+        "confidence": 1.0
+      }
+    ]
+  }
+}

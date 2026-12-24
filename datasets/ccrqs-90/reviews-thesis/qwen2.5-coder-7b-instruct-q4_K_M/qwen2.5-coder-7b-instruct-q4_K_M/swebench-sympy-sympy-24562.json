@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-sympy-sympy-24562",
+  "review_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema:swebench-sympy-sympy-24562",
+  "run_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/sympy/core/numbers.py and +++ b/sympy/core/numbers.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: sympy\nFile: sympy/core/numbers.py\n<source>\n1588 |     @cacheit\n1589 |     def __new__(cls, p, q=None, gcd=None):\n1590 |         if q is None:\n1591 |             if isinstance(p, Rational):\n1592 |                 return p\n1593 | \n1594 |             if isinstance(p, SYMPY_INTS):\n1595 |                 pass\n1596 |             else:\n1597 |                 if isinstance(p, (float, Float)):\n1598 |                     return Rational(*_as_integer_ratio(p))\n1599 | \n1600 |                 if not isinstance(p, str):\n1601 |                     try:\n1602 |                         p = sympify(p)\n1603 |                     except (SympifyError, SyntaxError):\n1604 |                         pass  # error will raise below\n1605 |                 else:\n1606 |                     if p.count('/') > 1:\n1607 |                         raise TypeError('invalid input: %s' % p)\n1608 |                     p = p.replace(' ', '')\n1609 |                     pq = p.rsplit('/', 1)\n1610 |                     if len(pq) == 2:\n1611 |                         p, q = pq\n1612 |                         fp = fractions.Fraction(p)\n1613 |                         fq = fractions.Fraction(q)\n1614 |                         p = fp/fq\n1615 |                     try:\n1616 |                         p = fractions.Fraction(p)\n1617 |                     except ValueError:\n1618 |                         pass  # error will raise below\n1619 |                     else:\n1620 |                         return Rational(p.numerator, p.denominator, 1)\n1621 | \n1622 |                 if not isinstance(p, Rational):\n1623 |                     raise TypeError('invalid input: %s' % p)\n1624 | \n1625 |             q = 1\n1626 |             gcd = 1\n1627 | \n1628 |         if not isinstance(p, SYMPY_INTS):\n1629 |             p = Rational(p)\n1630 |             q *= p.q\n1631 |             p = p.p\n1632 |         else:\n1633 |             p = int(p)\n1634 | \n1635 |         if not isinstance(q, SYMPY_INTS):\n1636 |             q = Rational(q)\n1637 |             p *= q.q\n1638 |             q = q.p\n1639 |         else:\n1640 |             q = int(q)\n1641 | \n1642 |         # p and q are now ints\n1643 |         if q == 0:\n1644 |             if p == 0:\n1645 |                 if _errdict[\"divide\"]:\n1646 |                     raise ValueError(\"Indeterminate 0/0\")\n1647 |                 else:\n1648 |                     return S.NaN\n1649 |             return S.ComplexInfinity\n1650 |         if q < 0:\n1651 |             q = -q\n1652 |             p = -p\n1653 |         if not gcd:\n1654 |             gcd = igcd(abs(p), q)\n1655 |         if gcd > 1:\n1656 |             p //= gcd\n1657 |             q //= gcd\n1658 |         if q == 1:\n1659 |             return Integer(p)\n1660 |         if p == 1 and q == 2:\n1661 |             return S.Half\n1662 |         obj = Expr.__new__(cls)\n1663 |         obj.p = p\n1664 |         obj.q = q\n1665 |         return obj\n</source>\n",
+  "prompt_sha256": "a1bdca3db6074d0e269b134066000e25811e97cb71dba4ae300397b0559f137b",
+  "format_sha256": "22ff22050d4a6e708d78161c7fae4519dc63ddbe08f215c0ce0d58b930edd813",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T07:57:34.223976+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+        "created_at": "2026-12-23T07:57:59.890757805Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/core/numbers.py\",\n      \"line_start\": 1614,\n      \"line_end\": 1614,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Вызов fractions.Fraction(p) может вызвать ValueError, если p не является корректным числом. Это может привести к непредвиденным ошибкам.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 0.9\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 25666156928,
+        "load_duration": 714563,
+        "prompt_eval_count": 1166,
+        "prompt_eval_cached_count": 148,
+        "prompt_eval_duration": 14022072000,
+        "eval_count": 133,
+        "eval_duration": 11617559000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/core/numbers.py\",\n      \"line_start\": 1614,\n      \"line_end\": 1614,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Вызов fractions.Fraction(p) может вызвать ValueError, если p не является корректным числом. Это может привести к непредвиденным ошибкам.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 0.9\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "sympy/core/numbers.py",
+            "line_start": 1614,
+            "line_end": 1614,
+            "category": "functional",
+            "severity": "high",
+            "comment": "Вызов fractions.Fraction(p) может вызвать ValueError, если p не является корректным числом. Это может привести к непредвиденным ошибкам.",
+            "proposed_patch": "null",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T07:57:59.891253+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+    "created_at": "2026-12-23T07:57:59.890757805Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/core/numbers.py\",\n      \"line_start\": 1614,\n      \"line_end\": 1614,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Вызов fractions.Fraction(p) может вызвать ValueError, если p не является корректным числом. Это может привести к непредвиденным ошибкам.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 0.9\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 25666156928,
+    "load_duration": 714563,
+    "prompt_eval_count": 1166,
+    "prompt_eval_cached_count": 148,
+    "prompt_eval_duration": 14022072000,
+    "eval_count": 133,
+    "eval_duration": 11617559000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/core/numbers.py\",\n      \"line_start\": 1614,\n      \"line_end\": 1614,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Вызов fractions.Fraction(p) может вызвать ValueError, если p не является корректным числом. Это может привести к непредвиденным ошибкам.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 0.9\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "sympy/core/numbers.py",
+        "line_start": 1614,
+        "line_end": 1614,
+        "category": "functional",
+        "severity": "high",
+        "comment": "Вызов fractions.Fraction(p) может вызвать ValueError, если p не является корректным числом. Это может привести к непредвиденным ошибкам.",
+        "proposed_patch": "null",
+        "confidence": 0.9
+      }
+    ]
+  }
+}

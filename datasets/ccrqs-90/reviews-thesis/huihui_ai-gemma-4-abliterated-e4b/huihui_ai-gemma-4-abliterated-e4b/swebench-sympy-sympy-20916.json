@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-sympy-sympy-20916",
+  "review_id": "huihui_ai-gemma-4-abliterated-e4b-d7cffc595eae-json_schema:swebench-sympy-sympy-20916",
+  "run_id": "huihui_ai-gemma-4-abliterated-e4b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/sympy/printing/conventions.py and +++ b/sympy/printing/conventions.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: sympy\nFile: sympy/printing/conventions.py\n<source>\n   1 | \"\"\"\n   2 | A few practical conventions common to all printers.\n   3 | \"\"\"\n   4 | \n   5 | import re\n   6 | \n   7 | from collections.abc import Iterable\n   8 | from sympy import Derivative\n   9 | \n  10 | _name_with_digits_p = re.compile(r'^([a-zA-Z]+)([0-9]+)$')\n  11 | \n  12 | \n  13 | def split_super_sub(text):\n  14 |     \"\"\"Split a symbol name into a name, superscripts and subscripts\n  15 | \n  16 |     The first part of the symbol name is considered to be its actual\n  17 |     'name', followed by super- and subscripts. Each superscript is\n  18 |     preceded with a \"^\" character or by \"__\". Each subscript is preceded\n  19 |     by a \"_\" character.  The three return values are the actual name, a\n  20 |     list with superscripts and a list with subscripts.\n  21 | \n  22 |     Examples\n  23 |     ========\n  24 | \n  25 |     >>> from sympy.printing.conventions import split_super_sub\n  26 |     >>> split_super_sub('a_x^1')\n  27 |     ('a', ['1'], ['x'])\n  28 |     >>> split_super_sub('var_sub1__sup_sub2')\n  29 |     ('var', ['sup'], ['sub1', 'sub2'])\n  30 | \n  31 |     \"\"\"\n  32 |     if not text:\n  33 |         return text, [], []\n  34 | \n  35 |     pos = 0\n  36 |     name = None\n  37 |     supers = []\n  38 |     subs = []\n  39 |     while pos < len(text):\n  40 |         start = pos + 1\n  41 |         if text[pos:pos + 2] == \"__\":\n  42 |             start += 1\n  43 |         pos_hat = text.find(\"^\", start)\n  44 |         if pos_hat < 0:\n  45 |             pos_hat = len(text)\n  46 |         pos_usc = text.find(\"_\", start)\n  47 |         if pos_usc < 0:\n  48 |             pos_usc = len(text)\n  49 |         pos_next = min(pos_hat, pos_usc)\n  50 |         part = text[pos:pos_next]\n  51 |         pos = pos_next\n  52 |         if name is None:\n  53 |             name = part\n  54 |         elif part.startswith(\"^\"):\n  55 |             supers.append(part[1:])\n  56 |         elif part.startswith(\"__\"):\n  57 |             supers.append(part[2:])\n  58 |         elif part.startswith(\"_\"):\n  59 |             subs.append(part[1:])\n  60 |         else:\n  61 |             raise RuntimeError(\"This should never happen.\")\n  62 | \n  63 |     # make a little exception when a name ends with digits, i.e. treat them\n  64 |     # as a subscript too.\n  65 |     m = _name_with_digits_p.match(name)\n  66 |     if m:\n  67 |         name, sub = m.groups()\n  68 |         subs.insert(0, sub)\n  69 | \n  70 |     return name, supers, subs\n  71 | \n  72 | \n  73 | def requires_partial(expr):\n  74 |     \"\"\"Return whether a partial derivative symbol is required for printing\n</source>\n",
+  "prompt_sha256": "4f69ff9940569abd49ffa1a21987ea8ebc345843a4524846618e177678fa6f26",
+  "format_sha256": "78608f3a672ae3ee2b023136902e6d0c5634f4a4a948603f9fb6d2586bbd0bc3",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T23:48:55.717419+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "huihui_ai/gemma-4-abliterated:e4b",
+        "created_at": "2026-12-23T23:49:47.577733133Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/conventions.py\",\n      \"line_start\": 14,\n      \"line_end\": 29,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"В примерах docstring для функции split_super_sub не учтены все возможные комбинации, особенно когда присутствует несколько подстрок, которые могут быть интерпретированы как супрескрипты или субскрипты. В частности, пример 'var_sub1__sup_sub2' возвращает ('var', ['sup'], ['sub1', 'sub2']), что предполагает, что только последняя пара '__' определяет супрескрипт, а остальные '_' - субскрипты. Однако логика парсинга может быть сложнее, и этот пример может быть неинформативным или неполным для полного понимания поведения функции.\",\n      \"proposed_patch\": \"{\\\"file_header_a\\\": \\\"--- a/sympy/printing/conventions.py\\\", \\\"file_header_b\\\": \\\"+++ b/sympy/printing/conventions.py\\\", \\\"hunk\\\": \\\"@@ -25,10 +25,10 @@\\n \\n     >>> from sympy.printing.conventions import split_super_sub\\n-    >>> split_super_sub('a_x^1')\\n-    ('a', ['1'], ['x'])\\n-    >>> split_super_sub('var_sub1__sup_sub2')\\n-    ('var', ['sup'], ['sub1', 'sub2'])\\n+    >>> split_super_sub('a_x^1')\\n+    ('a', ['1'], ['x'])\\n+    >>> split_super_sub('var_sub1__sup_sub2')\\n+    ('var', ['sup'], ['sub1', 'sub2'])\\n     \\\"\\\"\\\"\\n   }s\",\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 51859711431,
+        "load_duration": 629213,
+        "prompt_eval_count": 1161,
+        "prompt_eval_cached_count": 83,
+        "prompt_eval_duration": 20328299000,
+        "eval_count": 476,
+        "eval_duration": 31498765000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/conventions.py\",\n      \"line_start\": 14,\n      \"line_end\": 29,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"В примерах docstring для функции split_super_sub не учтены все возможные комбинации, особенно когда присутствует несколько подстрок, которые могут быть интерпретированы как супрескрипты или субскрипты. В частности, пример 'var_sub1__sup_sub2' возвращает ('var', ['sup'], ['sub1', 'sub2']), что предполагает, что только последняя пара '__' определяет супрескрипт, а остальные '_' - субскрипты. Однако логика парсинга может быть сложнее, и этот пример может быть неинформативным или неполным для полного понимания поведения функции.\",\n      \"proposed_patch\": \"{\\\"file_header_a\\\": \\\"--- a/sympy/printing/conventions.py\\\", \\\"file_header_b\\\": \\\"+++ b/sympy/printing/conventions.py\\\", \\\"hunk\\\": \\\"@@ -25,10 +25,10 @@\\n \\n     >>> from sympy.printing.conventions import split_super_sub\\n-    >>> split_super_sub('a_x^1')\\n-    ('a', ['1'], ['x'])\\n-    >>> split_super_sub('var_sub1__sup_sub2')\\n-    ('var', ['sup'], ['sub1', 'sub2'])\\n+    >>> split_super_sub('a_x^1')\\n+    ('a', ['1'], ['x'])\\n+    >>> split_super_sub('var_sub1__sup_sub2')\\n+    ('var', ['sup'], ['sub1', 'sub2'])\\n     \\\"\\\"\\\"\\n   }s\",\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "sympy/printing/conventions.py",
+            "line_start": 14,
+            "line_end": 29,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "В примерах docstring для функции split_super_sub не учтены все возможные комбинации, особенно когда присутствует несколько подстрок, которые могут быть интерпретированы как супрескрипты или субскрипты. В частности, пример 'var_sub1__sup_sub2' возвращает ('var', ['sup'], ['sub1', 'sub2']), что предполагает, что только последняя пара '__' определяет супрескрипт, а остальные '_' - субскрипты. Однако логика парсинга может быть сложнее, и этот пример может быть неинформативным или неполным для полного понимания поведения функции.",
+            "proposed_patch": "{\"file_header_a\": \"--- a/sympy/printing/conventions.py\", \"file_header_b\": \"+++ b/sympy/printing/conventions.py\", \"hunk\": \"@@ -25,10 +25,10 @@\n \n     >>> from sympy.printing.conventions import split_super_sub\n-    >>> split_super_sub('a_x^1')\n-    ('a', ['1'], ['x'])\n-    >>> split_super_sub('var_sub1__sup_sub2')\n-    ('var', ['sup'], ['sub1', 'sub2'])\n+    >>> split_super_sub('a_x^1')\n+    ('a', ['1'], ['x'])\n+    >>> split_super_sub('var_sub1__sup_sub2')\n+    ('var', ['sup'], ['sub1', 'sub2'])\n     \"\"\"\n   }s",
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T23:49:47.578232+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "huihui_ai/gemma-4-abliterated:e4b",
+    "created_at": "2026-12-23T23:49:47.577733133Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/conventions.py\",\n      \"line_start\": 14,\n      \"line_end\": 29,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"В примерах docstring для функции split_super_sub не учтены все возможные комбинации, особенно когда присутствует несколько подстрок, которые могут быть интерпретированы как супрескрипты или субскрипты. В частности, пример 'var_sub1__sup_sub2' возвращает ('var', ['sup'], ['sub1', 'sub2']), что предполагает, что только последняя пара '__' определяет супрескрипт, а остальные '_' - субскрипты. Однако логика парсинга может быть сложнее, и этот пример может быть неинформативным или неполным для полного понимания поведения функции.\",\n      \"proposed_patch\": \"{\\\"file_header_a\\\": \\\"--- a/sympy/printing/conventions.py\\\", \\\"file_header_b\\\": \\\"+++ b/sympy/printing/conventions.py\\\", \\\"hunk\\\": \\\"@@ -25,10 +25,10 @@\\n \\n     >>> from sympy.printing.conventions import split_super_sub\\n-    >>> split_super_sub('a_x^1')\\n-    ('a', ['1'], ['x'])\\n-    >>> split_super_sub('var_sub1__sup_sub2')\\n-    ('var', ['sup'], ['sub1', 'sub2'])\\n+    >>> split_super_sub('a_x^1')\\n+    ('a', ['1'], ['x'])\\n+    >>> split_super_sub('var_sub1__sup_sub2')\\n+    ('var', ['sup'], ['sub1', 'sub2'])\\n     \\\"\\\"\\\"\\n   }s\",\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 51859711431,
+    "load_duration": 629213,
+    "prompt_eval_count": 1161,
+    "prompt_eval_cached_count": 83,
+    "prompt_eval_duration": 20328299000,
+    "eval_count": 476,
+    "eval_duration": 31498765000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/conventions.py\",\n      \"line_start\": 14,\n      \"line_end\": 29,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"В примерах docstring для функции split_super_sub не учтены все возможные комбинации, особенно когда присутствует несколько подстрок, которые могут быть интерпретированы как супрескрипты или субскрипты. В частности, пример 'var_sub1__sup_sub2' возвращает ('var', ['sup'], ['sub1', 'sub2']), что предполагает, что только последняя пара '__' определяет супрескрипт, а остальные '_' - субскрипты. Однако логика парсинга может быть сложнее, и этот пример может быть неинформативным или неполным для полного понимания поведения функции.\",\n      \"proposed_patch\": \"{\\\"file_header_a\\\": \\\"--- a/sympy/printing/conventions.py\\\", \\\"file_header_b\\\": \\\"+++ b/sympy/printing/conventions.py\\\", \\\"hunk\\\": \\\"@@ -25,10 +25,10 @@\\n \\n     >>> from sympy.printing.conventions import split_super_sub\\n-    >>> split_super_sub('a_x^1')\\n-    ('a', ['1'], ['x'])\\n-    >>> split_super_sub('var_sub1__sup_sub2')\\n-    ('var', ['sup'], ['sub1', 'sub2'])\\n+    >>> split_super_sub('a_x^1')\\n+    ('a', ['1'], ['x'])\\n+    >>> split_super_sub('var_sub1__sup_sub2')\\n+    ('var', ['sup'], ['sub1', 'sub2'])\\n     \\\"\\\"\\\"\\n   }s\",\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "sympy/printing/conventions.py",
+        "line_start": 14,
+        "line_end": 29,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "В примерах docstring для функции split_super_sub не учтены все возможные комбинации, особенно когда присутствует несколько подстрок, которые могут быть интерпретированы как супрескрипты или субскрипты. В частности, пример 'var_sub1__sup_sub2' возвращает ('var', ['sup'], ['sub1', 'sub2']), что предполагает, что только последняя пара '__' определяет супрескрипт, а остальные '_' - субскрипты. Однако логика парсинга может быть сложнее, и этот пример может быть неинформативным или неполным для полного понимания поведения функции.",
+        "proposed_patch": "{\"file_header_a\": \"--- a/sympy/printing/conventions.py\", \"file_header_b\": \"+++ b/sympy/printing/conventions.py\", \"hunk\": \"@@ -25,10 +25,10 @@\n \n     >>> from sympy.printing.conventions import split_super_sub\n-    >>> split_super_sub('a_x^1')\n-    ('a', ['1'], ['x'])\n-    >>> split_super_sub('var_sub1__sup_sub2')\n-    ('var', ['sup'], ['sub1', 'sub2'])\n+    >>> split_super_sub('a_x^1')\n+    ('a', ['1'], ['x'])\n+    >>> split_super_sub('var_sub1__sup_sub2')\n+    ('var', ['sup'], ['sub1', 'sub2'])\n     \"\"\"\n   }s",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

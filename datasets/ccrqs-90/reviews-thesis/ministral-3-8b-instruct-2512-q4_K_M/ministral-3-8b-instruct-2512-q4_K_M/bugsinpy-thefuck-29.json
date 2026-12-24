@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-thefuck-29",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:bugsinpy-thefuck-29",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/thefuck/types.py and +++ b/thefuck/types.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: thefuck\nFile: thefuck/types.py\n<source>\n   1 | from collections import namedtuple\n   2 | \n   3 | \n   4 | Command = namedtuple('Command', ('script', 'stdout', 'stderr'))\n   5 | \n   6 | CorrectedCommand = namedtuple('CorrectedCommand', ('script', 'side_effect', 'priority'))\n   7 | \n   8 | Rule = namedtuple('Rule', ('name', 'match', 'get_new_command',\n   9 |                            'enabled_by_default', 'side_effect',\n  10 |                            'priority', 'requires_output'))\n  11 | \n  12 | \n  13 | class RulesNamesList(list):\n  14 |     \"\"\"Wrapper a top of list for storing rules names.\"\"\"\n  15 | \n  16 |     def __contains__(self, item):\n  17 |         return super(RulesNamesList, self).__contains__(item.name)\n  18 | \n  19 | \n  20 | class Settings(dict):\n  21 | \n  22 |     def __getattr__(self, item):\n  23 |         return self.get(item)\n  24 | \n  25 |     def update(self, **kwargs):\n  26 |         \"\"\"Returns new settings with new values from `kwargs`.\"\"\"\n  27 |         conf = dict(self)\n  28 |         conf.update(kwargs)\n  29 |         return Settings(conf)\n</source>\n",
+  "prompt_sha256": "d5c394a174115dd7a5d0999ead81005907683a073eb0a78bf6442b031c3bdb8a",
+  "format_sha256": "b7edec0b5d0f57ff806848af88a7200719d5e19ed716549b5dd6d1e964f28625",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:22:05.844089+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:22:43.139270956Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/types.py\",\n\t\t\t\"line_start\": 17,\n\t\t\t\"line_end\": 17,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 17 происходит обращение к атрибуту `item.name`, но в методе `__contains__` класса `RulesNamesList` ожидается, что `item` — это строка (имя правила), а не объект с атрибутом `name`. Это приведет к ошибке `AttributeError`, если передать строку напрямую (например, `'some_rule'`).\\n\\n**Причина:** В методе `__contains__` используется `super().__contains__(item)`, но до этого вызывается `item.name`, что предполагает, что `item` — это объект с атрибутом `name`. Однако в списке `RulesNamesList` хранятся строки (имена правил), а не объекты. Это противоречие приводит к ошибке при проверке вхождения.\\n\\n**Последствие:** Если пользователь вызовет `if 'some_rule' in rules_list`, произойдет `AttributeError: 'str' object has no attribute 'name'`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 1.0\n\t\t}\n\t]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 37294604148,
+        "load_duration": 567928,
+        "prompt_eval_count": 1123,
+        "prompt_eval_cached_count": 671,
+        "prompt_eval_duration": 5664950000,
+        "eval_count": 320,
+        "eval_duration": 31549978000
+      },
+      "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/types.py\",\n\t\t\t\"line_start\": 17,\n\t\t\t\"line_end\": 17,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 17 происходит обращение к атрибуту `item.name`, но в методе `__contains__` класса `RulesNamesList` ожидается, что `item` — это строка (имя правила), а не объект с атрибутом `name`. Это приведет к ошибке `AttributeError`, если передать строку напрямую (например, `'some_rule'`).\\n\\n**Причина:** В методе `__contains__` используется `super().__contains__(item)`, но до этого вызывается `item.name`, что предполагает, что `item` — это объект с атрибутом `name`. Однако в списке `RulesNamesList` хранятся строки (имена правил), а не объекты. Это противоречие приводит к ошибке при проверке вхождения.\\n\\n**Последствие:** Если пользователь вызовет `if 'some_rule' in rules_list`, произойдет `AttributeError: 'str' object has no attribute 'name'`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 1.0\n\t\t}\n\t]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "thefuck/types.py",
+            "line_start": 17,
+            "line_end": 17,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В строке 17 происходит обращение к атрибуту `item.name`, но в методе `__contains__` класса `RulesNamesList` ожидается, что `item` — это строка (имя правила), а не объект с атрибутом `name`. Это приведет к ошибке `AttributeError`, если передать строку напрямую (например, `'some_rule'`).\n\n**Причина:** В методе `__contains__` используется `super().__contains__(item)`, но до этого вызывается `item.name`, что предполагает, что `item` — это объект с атрибутом `name`. Однако в списке `RulesNamesList` хранятся строки (имена правил), а не объекты. Это противоречие приводит к ошибке при проверке вхождения.\n\n**Последствие:** Если пользователь вызовет `if 'some_rule' in rules_list`, произойдет `AttributeError: 'str' object has no attribute 'name'`.",
+            "proposed_patch": null,
+            "confidence": 1.0
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:22:43.140550+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:22:43.139270956Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/types.py\",\n\t\t\t\"line_start\": 17,\n\t\t\t\"line_end\": 17,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 17 происходит обращение к атрибуту `item.name`, но в методе `__contains__` класса `RulesNamesList` ожидается, что `item` — это строка (имя правила), а не объект с атрибутом `name`. Это приведет к ошибке `AttributeError`, если передать строку напрямую (например, `'some_rule'`).\\n\\n**Причина:** В методе `__contains__` используется `super().__contains__(item)`, но до этого вызывается `item.name`, что предполагает, что `item` — это объект с атрибутом `name`. Однако в списке `RulesNamesList` хранятся строки (имена правил), а не объекты. Это противоречие приводит к ошибке при проверке вхождения.\\n\\n**Последствие:** Если пользователь вызовет `if 'some_rule' in rules_list`, произойдет `AttributeError: 'str' object has no attribute 'name'`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 1.0\n\t\t}\n\t]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 37294604148,
+    "load_duration": 567928,
+    "prompt_eval_count": 1123,
+    "prompt_eval_cached_count": 671,
+    "prompt_eval_duration": 5664950000,
+    "eval_count": 320,
+    "eval_duration": 31549978000
+  },
+  "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/types.py\",\n\t\t\t\"line_start\": 17,\n\t\t\t\"line_end\": 17,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 17 происходит обращение к атрибуту `item.name`, но в методе `__contains__` класса `RulesNamesList` ожидается, что `item` — это строка (имя правила), а не объект с атрибутом `name`. Это приведет к ошибке `AttributeError`, если передать строку напрямую (например, `'some_rule'`).\\n\\n**Причина:** В методе `__contains__` используется `super().__contains__(item)`, но до этого вызывается `item.name`, что предполагает, что `item` — это объект с атрибутом `name`. Однако в списке `RulesNamesList` хранятся строки (имена правил), а не объекты. Это противоречие приводит к ошибке при проверке вхождения.\\n\\n**Последствие:** Если пользователь вызовет `if 'some_rule' in rules_list`, произойдет `AttributeError: 'str' object has no attribute 'name'`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 1.0\n\t\t}\n\t]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "thefuck/types.py",
+        "line_start": 17,
+        "line_end": 17,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В строке 17 происходит обращение к атрибуту `item.name`, но в методе `__contains__` класса `RulesNamesList` ожидается, что `item` — это строка (имя правила), а не объект с атрибутом `name`. Это приведет к ошибке `AttributeError`, если передать строку напрямую (например, `'some_rule'`).\n\n**Причина:** В методе `__contains__` используется `super().__contains__(item)`, но до этого вызывается `item.name`, что предполагает, что `item` — это объект с атрибутом `name`. Однако в списке `RulesNamesList` хранятся строки (имена правил), а не объекты. Это противоречие приводит к ошибке при проверке вхождения.\n\n**Последствие:** Если пользователь вызовет `if 'some_rule' in rules_list`, произойдет `AttributeError: 'str' object has no attribute 'name'`.",
+        "proposed_patch": null,
+        "confidence": 1.0
+      }
+    ]
+  }
+}

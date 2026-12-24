@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15467",
+  "review_id": "qwen3.5-4b-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-15467",
+  "run_id": "qwen3.5-4b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/contrib/admin/options.py and +++ b/django/contrib/admin/options.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/contrib/admin/options.py\n<source>\n 251 |     def formfield_for_foreignkey(self, db_field, request, **kwargs):\n 252 |         \"\"\"\n 253 |         Get a form Field for a ForeignKey.\n 254 |         \"\"\"\n 255 |         db = kwargs.get(\"using\")\n 256 | \n 257 |         if \"widget\" not in kwargs:\n 258 |             if db_field.name in self.get_autocomplete_fields(request):\n 259 |                 kwargs[\"widget\"] = AutocompleteSelect(\n 260 |                     db_field, self.admin_site, using=db\n 261 |                 )\n 262 |             elif db_field.name in self.raw_id_fields:\n 263 |                 kwargs[\"widget\"] = widgets.ForeignKeyRawIdWidget(\n 264 |                     db_field.remote_field, self.admin_site, using=db\n 265 |                 )\n 266 |             elif db_field.name in self.radio_fields:\n 267 |                 kwargs[\"widget\"] = widgets.AdminRadioSelect(\n 268 |                     attrs={\n 269 |                         \"class\": get_ul_class(self.radio_fields[db_field.name]),\n 270 |                     }\n 271 |                 )\n 272 |                 kwargs[\"empty_label\"] = _(\"None\") if db_field.blank else None\n 273 | \n 274 |         if \"queryset\" not in kwargs:\n 275 |             queryset = self.get_field_queryset(db, db_field, request)\n 276 |             if queryset is not None:\n 277 |                 kwargs[\"queryset\"] = queryset\n 278 | \n 279 |         return db_field.formfield(**kwargs)\n 280 | \n 281 |     def formfield_for_manytomany(self, db_field, request, **kwargs):\n 282 |         \"\"\"\n 283 |         Get a form Field for a ManyToManyField.\n 284 |         \"\"\"\n</source>\n",
+  "prompt_sha256": "683ee680b84006607184f8b149d13334b28b95ede8d7062acd9555a2b12499f0",
+  "format_sha256": "b6d7f11505db65a2bbceb7c6649596a438c0d2e082aac84738657751a4414ddb",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T13:22:29.241167+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen3.5:4b-q4_K_M",
+        "created_at": "2026-12-23T13:22:47.887534777Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 257,\n      \"line_end\": 273,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе `formfield_for_foreignkey` при отсутствии ключа 'widget' в аргументах kwargs (строка 257) код проверяет наличие поля в различных списках и устанавливает соответствующий виджет. Однако, если ни одно из условий (строки 258-271) не выполняется, ключ 'widget' не добавляется в kwargs. Это приводит к тому, что вызов `db_field.formfield(**kwargs)` на строке 279 может получить поле без явного указания виджета, что может вызвать непредсказуемое поведение или ошибку при попытке создания формы, если стандартный виджет для ForeignKey не определён или не подходит для контекста.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 18645678760,
+        "load_duration": 560454,
+        "prompt_eval_count": 707,
+        "prompt_eval_cached_count": 120,
+        "prompt_eval_duration": 4124118000,
+        "eval_count": 258,
+        "eval_duration": 14474918000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 257,\n      \"line_end\": 273,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе `formfield_for_foreignkey` при отсутствии ключа 'widget' в аргументах kwargs (строка 257) код проверяет наличие поля в различных списках и устанавливает соответствующий виджет. Однако, если ни одно из условий (строки 258-271) не выполняется, ключ 'widget' не добавляется в kwargs. Это приводит к тому, что вызов `db_field.formfield(**kwargs)` на строке 279 может получить поле без явного указания виджета, что может вызвать непредсказуемое поведение или ошибку при попытке создания формы, если стандартный виджет для ForeignKey не определён или не подходит для контекста.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/contrib/admin/options.py",
+            "line_start": 257,
+            "line_end": 273,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "В методе `formfield_for_foreignkey` при отсутствии ключа 'widget' в аргументах kwargs (строка 257) код проверяет наличие поля в различных списках и устанавливает соответствующий виджет. Однако, если ни одно из условий (строки 258-271) не выполняется, ключ 'widget' не добавляется в kwargs. Это приводит к тому, что вызов `db_field.formfield(**kwargs)` на строке 279 может получить поле без явного указания виджета, что может вызвать непредсказуемое поведение или ошибку при попытке создания формы, если стандартный виджет для ForeignKey не определён или не подходит для контекста.",
+            "proposed_patch": null,
+            "confidence": 0.85
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T13:22:47.888049+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "created_at": "2026-12-23T13:22:47.887534777Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 257,\n      \"line_end\": 273,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе `formfield_for_foreignkey` при отсутствии ключа 'widget' в аргументах kwargs (строка 257) код проверяет наличие поля в различных списках и устанавливает соответствующий виджет. Однако, если ни одно из условий (строки 258-271) не выполняется, ключ 'widget' не добавляется в kwargs. Это приводит к тому, что вызов `db_field.formfield(**kwargs)` на строке 279 может получить поле без явного указания виджета, что может вызвать непредсказуемое поведение или ошибку при попытке создания формы, если стандартный виджет для ForeignKey не определён или не подходит для контекста.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 18645678760,
+    "load_duration": 560454,
+    "prompt_eval_count": 707,
+    "prompt_eval_cached_count": 120,
+    "prompt_eval_duration": 4124118000,
+    "eval_count": 258,
+    "eval_duration": 14474918000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 257,\n      \"line_end\": 273,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе `formfield_for_foreignkey` при отсутствии ключа 'widget' в аргументах kwargs (строка 257) код проверяет наличие поля в различных списках и устанавливает соответствующий виджет. Однако, если ни одно из условий (строки 258-271) не выполняется, ключ 'widget' не добавляется в kwargs. Это приводит к тому, что вызов `db_field.formfield(**kwargs)` на строке 279 может получить поле без явного указания виджета, что может вызвать непредсказуемое поведение или ошибку при попытке создания формы, если стандартный виджет для ForeignKey не определён или не подходит для контекста.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/contrib/admin/options.py",
+        "line_start": 257,
+        "line_end": 273,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "В методе `formfield_for_foreignkey` при отсутствии ключа 'widget' в аргументах kwargs (строка 257) код проверяет наличие поля в различных списках и устанавливает соответствующий виджет. Однако, если ни одно из условий (строки 258-271) не выполняется, ключ 'widget' не добавляется в kwargs. Это приводит к тому, что вызов `db_field.formfield(**kwargs)` на строке 279 может получить поле без явного указания виджета, что может вызвать непредсказуемое поведение или ошибку при попытке создания формы, если стандартный виджет для ForeignKey не определён или не подходит для контекста.",
+        "proposed_patch": null,
+        "confidence": 0.85
+      }
+    ]
+  }
+}

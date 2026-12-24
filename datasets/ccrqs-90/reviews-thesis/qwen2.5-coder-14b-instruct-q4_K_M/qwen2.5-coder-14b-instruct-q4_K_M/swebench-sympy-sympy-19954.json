@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-sympy-sympy-19954",
+  "review_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema:swebench-sympy-sympy-19954",
+  "run_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/sympy/combinatorics/perm_groups.py and +++ b/sympy/combinatorics/perm_groups.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: sympy\nFile: sympy/combinatorics/perm_groups.py\n<source>\n2133 |     def minimal_blocks(self, randomized=True):\n2134 |         '''\n2135 |         For a transitive group, return the list of all minimal\n2136 |         block systems. If a group is intransitive, return `False`.\n2137 | \n2138 |         Examples\n2139 |         ========\n2140 |         >>> from sympy.combinatorics import Permutation\n2141 |         >>> from sympy.combinatorics.perm_groups import PermutationGroup\n2142 |         >>> from sympy.combinatorics.named_groups import DihedralGroup\n2143 |         >>> DihedralGroup(6).minimal_blocks()\n2144 |         [[0, 1, 0, 1, 0, 1], [0, 1, 2, 0, 1, 2]]\n2145 |         >>> G = PermutationGroup(Permutation(1,2,5))\n2146 |         >>> G.minimal_blocks()\n2147 |         False\n2148 | \n2149 |         See Also\n2150 |         ========\n2151 | \n2152 |         minimal_block, is_transitive, is_primitive\n2153 | \n2154 |         '''\n2155 |         def _number_blocks(blocks):\n2156 |             # number the blocks of a block system\n2157 |             # in order and return the number of\n2158 |             # blocks and the tuple with the\n2159 |             # reordering\n2160 |             n = len(blocks)\n2161 |             appeared = {}\n2162 |             m = 0\n2163 |             b = [None]*n\n2164 |             for i in range(n):\n2165 |                 if blocks[i] not in appeared:\n2166 |                     appeared[blocks[i]] = m\n2167 |                     b[i] = m\n2168 |                     m += 1\n2169 |                 else:\n2170 |                     b[i] = appeared[blocks[i]]\n2171 |             return tuple(b), m\n2172 | \n2173 |         if not self.is_transitive():\n2174 |             return False\n2175 |         blocks = []\n2176 |         num_blocks = []\n2177 |         rep_blocks = []\n2178 |         if randomized:\n2179 |             random_stab_gens = []\n2180 |             v = self.schreier_vector(0)\n2181 |             for i in range(len(self)):\n2182 |                 random_stab_gens.append(self.random_stab(0, v))\n2183 |             stab = PermutationGroup(random_stab_gens)\n2184 |         else:\n2185 |             stab = self.stabilizer(0)\n2186 |         orbits = stab.orbits()\n2187 |         for orb in orbits:\n2188 |             x = orb.pop()\n2189 |             if x != 0:\n2190 |                 block = self.minimal_block([0, x])\n2191 |                 num_block, m = _number_blocks(block)\n2192 |                 # a representative block (containing 0)\n2193 |                 rep = {j for j in range(self.degree) if num_block[j] == 0}\n2194 |                 # check if the system is minimal with\n2195 |                 # respect to the already discovere ones\n2196 |                 minimal = True\n2197 |                 to_remove = []\n2198 |                 for i, r in enumerate(rep_blocks):\n2199 |                     if len(r) > len(rep) and rep.issubset(r):\n2200 |                         # i-th block system is not minimal\n2201 |                         del num_blocks[i], blocks[i]\n2202 |                         to_remove.append(rep_blocks[i])\n2203 |                     elif len(r) < len(rep) and r.issubset(rep):\n2204 |                         # the system being checked is not minimal\n2205 |                         minimal = False\n2206 |                         break\n2207 |                 # remove non-minimal representative blocks\n2208 |                 rep_blocks = [r for r in rep_blocks if r not in to_remove]\n2209 | \n2210 |                 if minimal and num_block not in num_blocks:\n2211 |                     blocks.append(block)\n2212 |                     num_blocks.append(num_block)\n2213 |                     rep_blocks.append(rep)\n2214 |         return blocks\n2215 | \n2216 |     @property\n2217 |     def is_solvable(self):\n2218 |         \"\"\"Test if the group is solvable.\n2219 | \n2220 |         ``G`` is solvable if its derived series terminates with the trivial\n</source>\n",
+  "prompt_sha256": "16f96b2492712b188de9874a5ae76d82b28107d3f6eeb4d1351cae0e658a38a1",
+  "format_sha256": "a7e6e2b09c36c5def3948187ebb2e52a00dffdb1f8b823a0f3ba456c36c72639",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T12:34:40.528559+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+        "created_at": "2026-12-23T12:35:39.011933356Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/combinatorics/perm_groups.py\",\n      \"line_start\": 2189,\n      \"line_end\": 2189,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод pop() удаляет и возвращает первый элемент списка, что может привести к ошибке, если список orbits пуст. Это может произойти, если стабилизатор не имеет орбит, кроме орбиты, содержащей только элемент 0.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 58482720793,
+        "load_duration": 708041,
+        "prompt_eval_count": 1427,
+        "prompt_eval_cached_count": 148,
+        "prompt_eval_duration": 30132103000,
+        "eval_count": 159,
+        "eval_duration": 28110883000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/combinatorics/perm_groups.py\",\n      \"line_start\": 2189,\n      \"line_end\": 2189,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод pop() удаляет и возвращает первый элемент списка, что может привести к ошибке, если список orbits пуст. Это может произойти, если стабилизатор не имеет орбит, кроме орбиты, содержащей только элемент 0.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "sympy/combinatorics/perm_groups.py",
+            "line_start": 2189,
+            "line_end": 2189,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Метод pop() удаляет и возвращает первый элемент списка, что может привести к ошибке, если список orbits пуст. Это может произойти, если стабилизатор не имеет орбит, кроме орбиты, содержащей только элемент 0.",
+            "proposed_patch": null,
+            "confidence": 0.9
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T12:35:39.012420+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+    "created_at": "2026-12-23T12:35:39.011933356Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/combinatorics/perm_groups.py\",\n      \"line_start\": 2189,\n      \"line_end\": 2189,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод pop() удаляет и возвращает первый элемент списка, что может привести к ошибке, если список orbits пуст. Это может произойти, если стабилизатор не имеет орбит, кроме орбиты, содержащей только элемент 0.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 58482720793,
+    "load_duration": 708041,
+    "prompt_eval_count": 1427,
+    "prompt_eval_cached_count": 148,
+    "prompt_eval_duration": 30132103000,
+    "eval_count": 159,
+    "eval_duration": 28110883000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/combinatorics/perm_groups.py\",\n      \"line_start\": 2189,\n      \"line_end\": 2189,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод pop() удаляет и возвращает первый элемент списка, что может привести к ошибке, если список orbits пуст. Это может произойти, если стабилизатор не имеет орбит, кроме орбиты, содержащей только элемент 0.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "sympy/combinatorics/perm_groups.py",
+        "line_start": 2189,
+        "line_end": 2189,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Метод pop() удаляет и возвращает первый элемент списка, что может привести к ошибке, если список orbits пуст. Это может произойти, если стабилизатор не имеет орбит, кроме орбиты, содержащей только элемент 0.",
+        "proposed_patch": null,
+        "confidence": 0.9
+      }
+    ]
+  }
+}

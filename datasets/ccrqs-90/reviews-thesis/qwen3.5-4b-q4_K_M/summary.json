@@ -1,0 +1,25 @@
+{
+  "examples": 90,
+  "example_manifest_sha256": "12a592ec9e8cb5315b024fd2991a1ae148145ee34e732ebecb62a9c777964dda",
+  "prompt_template_sha256": "d7cffc595eaef675bdc5e840b6ecf60dc38c0038d6a2e03064b0321c5e9ab7d8",
+  "response_schema_sha256": "9edb64abff20e534f02bc19574123c17e988ca907d6d43fdd827777c98382447",
+  "response_format": "json_schema",
+  "model_order": [
+    "qwen3.5:4b-q4_K_M"
+  ],
+  "runs": {
+    "qwen3.5:4b-q4_K_M": {
+      "cases": 90,
+      "raw_responses": 90,
+      "status_counts": {
+        "valid": 86,
+        "truncated": 4
+      },
+      "attempts": 90,
+      "retried_cases": 0,
+      "validated_responses_with_patch": 2,
+      "median_seconds": 18.7,
+      "run_manifest": "qwen3.5-4b-q4_K_M/run.json"
+    }
+  }
+}

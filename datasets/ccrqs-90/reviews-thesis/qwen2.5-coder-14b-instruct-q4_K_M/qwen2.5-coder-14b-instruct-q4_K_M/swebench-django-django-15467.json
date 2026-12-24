@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15467",
+  "review_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-15467",
+  "run_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/contrib/admin/options.py and +++ b/django/contrib/admin/options.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/contrib/admin/options.py\n<source>\n 251 |     def formfield_for_foreignkey(self, db_field, request, **kwargs):\n 252 |         \"\"\"\n 253 |         Get a form Field for a ForeignKey.\n 254 |         \"\"\"\n 255 |         db = kwargs.get(\"using\")\n 256 | \n 257 |         if \"widget\" not in kwargs:\n 258 |             if db_field.name in self.get_autocomplete_fields(request):\n 259 |                 kwargs[\"widget\"] = AutocompleteSelect(\n 260 |                     db_field, self.admin_site, using=db\n 261 |                 )\n 262 |             elif db_field.name in self.raw_id_fields:\n 263 |                 kwargs[\"widget\"] = widgets.ForeignKeyRawIdWidget(\n 264 |                     db_field.remote_field, self.admin_site, using=db\n 265 |                 )\n 266 |             elif db_field.name in self.radio_fields:\n 267 |                 kwargs[\"widget\"] = widgets.AdminRadioSelect(\n 268 |                     attrs={\n 269 |                         \"class\": get_ul_class(self.radio_fields[db_field.name]),\n 270 |                     }\n 271 |                 )\n 272 |                 kwargs[\"empty_label\"] = _(\"None\") if db_field.blank else None\n 273 | \n 274 |         if \"queryset\" not in kwargs:\n 275 |             queryset = self.get_field_queryset(db, db_field, request)\n 276 |             if queryset is not None:\n 277 |                 kwargs[\"queryset\"] = queryset\n 278 | \n 279 |         return db_field.formfield(**kwargs)\n 280 | \n 281 |     def formfield_for_manytomany(self, db_field, request, **kwargs):\n 282 |         \"\"\"\n 283 |         Get a form Field for a ManyToManyField.\n 284 |         \"\"\"\n</source>\n",
+  "prompt_sha256": "683ee680b84006607184f8b149d13334b28b95ede8d7062acd9555a2b12499f0",
+  "format_sha256": "b6d7f11505db65a2bbceb7c6649596a438c0d2e082aac84738657751a4414ddb",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T12:15:51.676734+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+        "created_at": "2026-12-23T12:16:25.050592167Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 260,\n      \"line_end\": 260,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Поле db_field может быть None, что приведет к ошибке при попытке доступа к атрибуту name. Это может произойти, если db_field не передан в метод.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 33373213322,
+        "load_duration": 652638,
+        "prompt_eval_count": 693,
+        "prompt_eval_cached_count": 248,
+        "prompt_eval_duration": 10239418000,
+        "eval_count": 139,
+        "eval_duration": 23049522000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 260,\n      \"line_end\": 260,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Поле db_field может быть None, что приведет к ошибке при попытке доступа к атрибуту name. Это может произойти, если db_field не передан в метод.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/contrib/admin/options.py",
+            "line_start": 260,
+            "line_end": 260,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "Поле db_field может быть None, что приведет к ошибке при попытке доступа к атрибуту name. Это может произойти, если db_field не передан в метод.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T12:16:25.051063+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+    "created_at": "2026-12-23T12:16:25.050592167Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 260,\n      \"line_end\": 260,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Поле db_field может быть None, что приведет к ошибке при попытке доступа к атрибуту name. Это может произойти, если db_field не передан в метод.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 33373213322,
+    "load_duration": 652638,
+    "prompt_eval_count": 693,
+    "prompt_eval_cached_count": 248,
+    "prompt_eval_duration": 10239418000,
+    "eval_count": 139,
+    "eval_duration": 23049522000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/options.py\",\n      \"line_start\": 260,\n      \"line_end\": 260,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Поле db_field может быть None, что приведет к ошибке при попытке доступа к атрибуту name. Это может произойти, если db_field не передан в метод.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/contrib/admin/options.py",
+        "line_start": 260,
+        "line_end": 260,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "Поле db_field может быть None, что приведет к ошибке при попытке доступа к атрибуту name. Это может произойти, если db_field не передан в метод.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

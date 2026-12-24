@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-16819",
+  "review_id": "gemma4-e4b-it-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-16819",
+  "run_id": "gemma4-e4b-it-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/db/migrations/operations/models.py and +++ b/django/db/migrations/operations/models.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/db/migrations/operations/models.py\n<source>\n 853 |             )\n 854 |         return \"Create index %s on field(s) %s of model %s\" % (\n 855 |             self.index.name,\n 856 |             \", \".join(self.index.fields),\n 857 |             self.model_name,\n 858 |         )\n 859 | \n 860 |     @property\n 861 |     def migration_name_fragment(self):\n 862 |         return \"%s_%s\" % (self.model_name_lower, self.index.name.lower())\n 863 | \n 864 | \n 865 | class RemoveIndex(IndexOperation):\n 866 |     \"\"\"Remove an index from a model.\"\"\"\n 867 | \n 868 |     def __init__(self, model_name, name):\n 869 |         self.model_name = model_name\n 870 |         self.name = name\n 871 | \n 872 |     def state_forwards(self, app_label, state):\n 873 |         state.remove_index(app_label, self.model_name_lower, self.name)\n 874 | \n 875 |     def database_forwards(self, app_label, schema_editor, from_state, to_state):\n</source>\n",
+  "prompt_sha256": "4966fc70dca07d4794f4caed8ae206c674fdfbc67c3e83c34dcdce63fa83642f",
+  "format_sha256": "31a61c8bc3cff9b5b161494fd3518c0f80c2e8cae5297e60d738b21c6af5f053",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T20:03:33.881947+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:e4b-it-q4_K_M",
+        "created_at": "2026-12-23T20:05:48.962442095Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/models.py\",\n      \"line_start\": 873,\n      \"line_end\": 873,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод state_forwards в RemoveIndex использует self.model_name_lower, но атрибут self.model_name_lower не определен в __init__ для RemoveIndex. Это приведет к AttributeError при вызове state_forwards.\",\n      \"proposed_patch\": \"```diff\\n--- a/django/db/migrations/operations/models.py\\n+++ b/django/db/migrations/operations/models.py\\n@@ -868,6 +868,7 @@\\n     def __init__(self, model_name, name):\\n         self.model_name = model_name\\n         self.name = name\\n+        self.model_name_lower = model_name.lower()\\n \\n     def state_forwards(self, app_label, state):\\n         state.remove_index(app_label, self.model_name_lower, self.name)\\n```\",\n      \"confidence\": 1.0\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 135078138781,
+        "load_duration": 4303950,
+        "prompt_eval_count": 596,
+        "prompt_eval_cached_count": 94,
+        "prompt_eval_duration": 13797380000,
+        "eval_count": 313,
+        "eval_duration": 121142514000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/models.py\",\n      \"line_start\": 873,\n      \"line_end\": 873,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод state_forwards в RemoveIndex использует self.model_name_lower, но атрибут self.model_name_lower не определен в __init__ для RemoveIndex. Это приведет к AttributeError при вызове state_forwards.\",\n      \"proposed_patch\": \"```diff\\n--- a/django/db/migrations/operations/models.py\\n+++ b/django/db/migrations/operations/models.py\\n@@ -868,6 +868,7 @@\\n     def __init__(self, model_name, name):\\n         self.model_name = model_name\\n         self.name = name\\n+        self.model_name_lower = model_name.lower()\\n \\n     def state_forwards(self, app_label, state):\\n         state.remove_index(app_label, self.model_name_lower, self.name)\\n```\",\n      \"confidence\": 1.0\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/db/migrations/operations/models.py",
+            "line_start": 873,
+            "line_end": 873,
+            "category": "functional",
+            "severity": "high",
+            "comment": "Метод state_forwards в RemoveIndex использует self.model_name_lower, но атрибут self.model_name_lower не определен в __init__ для RemoveIndex. Это приведет к AttributeError при вызове state_forwards.",
+            "proposed_patch": "```diff\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -868,6 +868,7 @@\n     def __init__(self, model_name, name):\n         self.model_name = model_name\n         self.name = name\n+        self.model_name_lower = model_name.lower()\n \n     def state_forwards(self, app_label, state):\n         state.remove_index(app_label, self.model_name_lower, self.name)\n```",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T20:05:48.965840+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:e4b-it-q4_K_M",
+    "created_at": "2026-12-23T20:05:48.962442095Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/models.py\",\n      \"line_start\": 873,\n      \"line_end\": 873,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод state_forwards в RemoveIndex использует self.model_name_lower, но атрибут self.model_name_lower не определен в __init__ для RemoveIndex. Это приведет к AttributeError при вызове state_forwards.\",\n      \"proposed_patch\": \"```diff\\n--- a/django/db/migrations/operations/models.py\\n+++ b/django/db/migrations/operations/models.py\\n@@ -868,6 +868,7 @@\\n     def __init__(self, model_name, name):\\n         self.model_name = model_name\\n         self.name = name\\n+        self.model_name_lower = model_name.lower()\\n \\n     def state_forwards(self, app_label, state):\\n         state.remove_index(app_label, self.model_name_lower, self.name)\\n```\",\n      \"confidence\": 1.0\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 135078138781,
+    "load_duration": 4303950,
+    "prompt_eval_count": 596,
+    "prompt_eval_cached_count": 94,
+    "prompt_eval_duration": 13797380000,
+    "eval_count": 313,
+    "eval_duration": 121142514000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/models.py\",\n      \"line_start\": 873,\n      \"line_end\": 873,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод state_forwards в RemoveIndex использует self.model_name_lower, но атрибут self.model_name_lower не определен в __init__ для RemoveIndex. Это приведет к AttributeError при вызове state_forwards.\",\n      \"proposed_patch\": \"```diff\\n--- a/django/db/migrations/operations/models.py\\n+++ b/django/db/migrations/operations/models.py\\n@@ -868,6 +868,7 @@\\n     def __init__(self, model_name, name):\\n         self.model_name = model_name\\n         self.name = name\\n+        self.model_name_lower = model_name.lower()\\n \\n     def state_forwards(self, app_label, state):\\n         state.remove_index(app_label, self.model_name_lower, self.name)\\n```\",\n      \"confidence\": 1.0\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/db/migrations/operations/models.py",
+        "line_start": 873,
+        "line_end": 873,
+        "category": "functional",
+        "severity": "high",
+        "comment": "Метод state_forwards в RemoveIndex использует self.model_name_lower, но атрибут self.model_name_lower не определен в __init__ для RemoveIndex. Это приведет к AttributeError при вызове state_forwards.",
+        "proposed_patch": "```diff\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -868,6 +868,7 @@\n     def __init__(self, model_name, name):\n         self.model_name = model_name\n         self.name = name\n+        self.model_name_lower = model_name.lower()\n \n     def state_forwards(self, app_label, state):\n         state.remove_index(app_label, self.model_name_lower, self.name)\n```",
+        "confidence": 1.0
+      }
+    ]
+  }
+}

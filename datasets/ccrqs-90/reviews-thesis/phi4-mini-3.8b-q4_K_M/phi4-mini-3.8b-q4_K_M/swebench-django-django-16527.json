@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-16527",
+  "review_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-16527",
+  "run_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/contrib/admin/templatetags/admin_modify.py and +++ b/django/contrib/admin/templatetags/admin_modify.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/contrib/admin/templatetags/admin_modify.py\n<source>\n  61 | def submit_row(context):\n  62 |     \"\"\"\n  63 |     Display the row of buttons for delete and save.\n  64 |     \"\"\"\n  65 |     add = context[\"add\"]\n  66 |     change = context[\"change\"]\n  67 |     is_popup = context[\"is_popup\"]\n  68 |     save_as = context[\"save_as\"]\n  69 |     show_save = context.get(\"show_save\", True)\n  70 |     show_save_and_add_another = context.get(\"show_save_and_add_another\", True)\n  71 |     show_save_and_continue = context.get(\"show_save_and_continue\", True)\n  72 |     has_add_permission = context[\"has_add_permission\"]\n  73 |     has_change_permission = context[\"has_change_permission\"]\n  74 |     has_view_permission = context[\"has_view_permission\"]\n  75 |     has_editable_inline_admin_formsets = context[\"has_editable_inline_admin_formsets\"]\n  76 |     can_save = (\n  77 |         (has_change_permission and change)\n  78 |         or (has_add_permission and add)\n  79 |         or has_editable_inline_admin_formsets\n  80 |     )\n  81 |     can_save_and_add_another = (\n  82 |         has_add_permission\n  83 |         and not is_popup\n  84 |         and (not save_as or add)\n  85 |         and can_save\n  86 |         and show_save_and_add_another\n  87 |     )\n  88 |     can_save_and_continue = (\n  89 |         not is_popup and can_save and has_view_permission and show_save_and_continue\n  90 |     )\n  91 |     can_change = has_change_permission or has_editable_inline_admin_formsets\n  92 |     ctx = Context(context)\n  93 |     ctx.update(\n  94 |         {\n  95 |             \"can_change\": can_change,\n  96 |             \"show_delete_link\": (\n  97 |                 not is_popup\n  98 |                 and context[\"has_delete_permission\"]\n  99 |                 and change\n 100 |                 and context.get(\"show_delete\", True)\n 101 |             ),\n 102 |             \"show_save_as_new\": not is_popup\n 103 |             and has_change_permission\n 104 |             and change\n 105 |             and save_as,\n 106 |             \"show_save_and_add_another\": can_save_and_add_another,\n 107 |             \"show_save_and_continue\": can_save_and_continue,\n 108 |             \"show_save\": show_save and can_save,\n 109 |             \"show_close\": not (show_save and can_save),\n 110 |         }\n 111 |     )\n 112 |     return ctx\n 113 | \n 114 | \n 115 | @register.tag(name=\"submit_row\")\n</source>\n",
+  "prompt_sha256": "0d640fd2c186833d267c35159739b6b5b4f5891adcebbc1027369e618669e792",
+  "format_sha256": "b392fff3adf10d0df9f41846dfee22924b2a78c4db373fcb28b6747d18a5637f",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T18:43:24.791176+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "phi4-mini:3.8b-q4_K_M",
+        "created_at": "2026-12-23T18:43:42.607588783Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/templatetags/admin_modify.py\",\n      \"line_start\": 61,\n      \"line_end\": 113,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Условие 'has_editable_inline_admin_formsets' не проверяется вместе с 'has_change_permission' для определения 'can_change'.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 17815520726,
+        "load_duration": 870889,
+        "prompt_eval_count": 879,
+        "prompt_eval_cached_count": 123,
+        "prompt_eval_duration": 8028954000,
+        "eval_count": 124,
+        "eval_duration": 9737192000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/templatetags/admin_modify.py\",\n      \"line_start\": 61,\n      \"line_end\": 113,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Условие 'has_editable_inline_admin_formsets' не проверяется вместе с 'has_change_permission' для определения 'can_change'.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/contrib/admin/templatetags/admin_modify.py",
+            "line_start": 61,
+            "line_end": 113,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Условие 'has_editable_inline_admin_formsets' не проверяется вместе с 'has_change_permission' для определения 'can_change'.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T18:43:42.608249+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "phi4-mini:3.8b-q4_K_M",
+    "created_at": "2026-12-23T18:43:42.607588783Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/templatetags/admin_modify.py\",\n      \"line_start\": 61,\n      \"line_end\": 113,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Условие 'has_editable_inline_admin_formsets' не проверяется вместе с 'has_change_permission' для определения 'can_change'.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 17815520726,
+    "load_duration": 870889,
+    "prompt_eval_count": 879,
+    "prompt_eval_cached_count": 123,
+    "prompt_eval_duration": 8028954000,
+    "eval_count": 124,
+    "eval_duration": 9737192000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/admin/templatetags/admin_modify.py\",\n      \"line_start\": 61,\n      \"line_end\": 113,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Условие 'has_editable_inline_admin_formsets' не проверяется вместе с 'has_change_permission' для определения 'can_change'.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/contrib/admin/templatetags/admin_modify.py",
+        "line_start": 61,
+        "line_end": 113,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Условие 'has_editable_inline_admin_formsets' не проверяется вместе с 'has_change_permission' для определения 'can_change'.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

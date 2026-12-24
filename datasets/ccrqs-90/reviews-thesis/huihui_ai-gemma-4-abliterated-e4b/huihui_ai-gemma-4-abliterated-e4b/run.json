@@ -1,0 +1,41 @@
+{
+  "run_id": "huihui_ai-gemma-4-abliterated-e4b-d7cffc595eae-json_schema",
+  "backend": "ollama",
+  "runtime": {
+    "version": "0.40.21"
+  },
+  "model_id": "huihui_ai/gemma-4-abliterated:e4b",
+  "model_digest": "67405a76bb3aef4bab88707644504d05a413779ccc942e5fdd37151f7f2f5cc3",
+  "model_details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "gemma4",
+    "families": [
+      "gemma4"
+    ],
+    "parameter_size": "8.0B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 131072,
+    "embedding_length": 2560,
+    "runner": "ggml"
+  },
+  "example_manifest_sha256": "12a592ec9e8cb5315b024fd2991a1ae148145ee34e732ebecb62a9c777964dda",
+  "prompt_template_sha256": "d7cffc595eaef675bdc5e840b6ecf60dc38c0038d6a2e03064b0321c5e9ab7d8",
+  "response_schema_sha256": "9edb64abff20e534f02bc19574123c17e988ca907d6d43fdd827777c98382447",
+  "response_format": "json_schema",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "repeat_penalty": 1.0,
+    "num_ctx": 6144,
+    "num_predict": 900,
+    "num_thread": 8
+  },
+  "thinking": false,
+  "retry_policy": {
+    "max_attempts": 2,
+    "retry_delay_seconds": 3,
+    "retry_received_model_output": false
+  },
+  "synthetic": false
+}

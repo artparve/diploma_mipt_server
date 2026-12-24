@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-thefuck-24",
+  "review_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema:bugsinpy-thefuck-24",
+  "run_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/thefuck/types.py and +++ b/thefuck/types.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: thefuck\nFile: thefuck/types.py\n<source>\n   1 | from collections import namedtuple\n   2 | from traceback import format_stack\n   3 | from .logs import debug\n   4 | \n   5 | Command = namedtuple('Command', ('script', 'stdout', 'stderr'))\n   6 | \n   7 | CorrectedCommand = namedtuple('CorrectedCommand', ('script', 'side_effect', 'priority'))\n   8 | \n   9 | Rule = namedtuple('Rule', ('name', 'match', 'get_new_command',\n  10 |                            'enabled_by_default', 'side_effect',\n  11 |                            'priority', 'requires_output'))\n  12 | \n  13 | \n  14 | class RulesNamesList(list):\n  15 |     \"\"\"Wrapper a top of list for storing rules names.\"\"\"\n  16 | \n  17 |     def __contains__(self, item):\n  18 |         return super(RulesNamesList, self).__contains__(item.name)\n  19 | \n  20 | \n  21 | class Settings(dict):\n  22 |     def __getattr__(self, item):\n  23 |         return self.get(item)\n  24 | \n  25 |     def update(self, **kwargs):\n  26 |         \"\"\"\n  27 |         Returns new settings with values from `kwargs` for unset settings.\n  28 |         \"\"\"\n  29 |         conf = dict(kwargs)\n  30 |         conf.update(self)\n  31 |         return Settings(conf)\n  32 | \n  33 | \n  34 | class SortedCorrectedCommandsSequence(object):\n  35 |     \"\"\"List-like collection/wrapper around generator, that:\n  36 | \n  37 |     - immediately gives access to the first commands through [];\n  38 |     - realises generator and sorts commands on first access to other\n  39 |       commands through [], or when len called.\n  40 | \n  41 |     \"\"\"\n  42 | \n  43 |     def __init__(self, commands, settings):\n  44 |         self._settings = settings\n  45 |         self._commands = commands\n  46 |         self._cached = self._get_first_two_unique()\n  47 |         self._realised = False\n  48 | \n  49 |     def _get_first_two_unique(self):\n  50 |         \"\"\"Returns first two unique commands.\"\"\"\n  51 |         try:\n  52 |             first = next(self._commands)\n  53 |         except StopIteration:\n  54 |             return []\n  55 | \n  56 |         for command in self._commands:\n  57 |             if command.script != first.script or \\\n  58 |                             command.side_effect != first.side_effect:\n  59 |                 return [first, command]\n  60 |         return [first]\n  61 | \n  62 |     def _remove_duplicates(self, corrected_commands):\n  63 |         \"\"\"Removes low-priority duplicates.\"\"\"\n  64 |         commands = {(command.script, command.side_effect): command\n  65 |                     for command in sorted(corrected_commands,\n  66 |                                           key=lambda command: -command.priority)\n  67 |                     if command.script != self._cached[0].script\n  68 |                     or command.side_effect != self._cached[0].side_effect}\n  69 |         return commands.values()\n  70 | \n  71 |     def _realise(self):\n  72 |         \"\"\"Realises generator, removes duplicates and sorts commands.\"\"\"\n  73 |         commands = self._cached[1:] + list(self._commands)\n  74 |         commands = self._remove_duplicates(commands)\n  75 |         self._cached = [self._cached[0]] + sorted(\n  76 |             commands, key=lambda corrected_command: corrected_command.priority)\n  77 |         self._realised = True\n  78 |         debug('SortedCommandsSequence was realised with: {}, after: {}'.format(\n  79 |             self._cached, '\\n'.join(format_stack())), self._settings)\n  80 | \n  81 |     def __getitem__(self, item):\n  82 |         if item != 0 and not self._realised:\n  83 |             self._realise()\n  84 |         return self._cached[item]\n  85 | \n  86 |     def __bool__(self):\n  87 |         return bool(self._cached)\n  88 | \n  89 |     def __len__(self):\n  90 |         if not self._realised:\n  91 |             self._realise()\n  92 |         return len(self._cached)\n  93 | \n  94 |     def __iter__(self):\n  95 |         if not self._realised:\n  96 |             self._realise()\n  97 |         return iter(self._cached)\n  98 | \n  99 |     @property\n 100 |     def is_multiple(self):\n 101 |         return len(self._cached) > 1\n</source>\n",
+  "prompt_sha256": "33fa96b8e9a3852b718373b4e44abaedf065efc5f7fc1b7501107c7ee490322d",
+  "format_sha256": "d0c7291a2343836f329f139395f55f59c3f3295b9a31693d9fbd9e68d67c9f4f",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T07:39:15.846823+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+        "created_at": "2026-12-23T07:40:01.326700437Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/types.py\",\n      \"line_start\": 72,\n      \"line_end\": 72,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Метод `_realise` не обновляет `_realised` после реализации генератора. Это может привести к повторной реализации генератора при последующем доступе к элементам.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 45479113509,
+        "load_duration": 854837,
+        "prompt_eval_count": 1454,
+        "prompt_eval_cached_count": 144,
+        "prompt_eval_duration": 27684939000,
+        "eval_count": 140,
+        "eval_duration": 17772100000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/types.py\",\n      \"line_start\": 72,\n      \"line_end\": 72,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Метод `_realise` не обновляет `_realised` после реализации генератора. Это может привести к повторной реализации генератора при последующем доступе к элементам.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "thefuck/types.py",
+            "line_start": 72,
+            "line_end": 72,
+            "category": "functional",
+            "severity": "low",
+            "comment": "Метод `_realise` не обновляет `_realised` после реализации генератора. Это может привести к повторной реализации генератора при последующем доступе к элементам.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T07:40:01.327365+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+    "created_at": "2026-12-23T07:40:01.326700437Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/types.py\",\n      \"line_start\": 72,\n      \"line_end\": 72,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Метод `_realise` не обновляет `_realised` после реализации генератора. Это может привести к повторной реализации генератора при последующем доступе к элементам.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 45479113509,
+    "load_duration": 854837,
+    "prompt_eval_count": 1454,
+    "prompt_eval_cached_count": 144,
+    "prompt_eval_duration": 27684939000,
+    "eval_count": 140,
+    "eval_duration": 17772100000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/types.py\",\n      \"line_start\": 72,\n      \"line_end\": 72,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Метод `_realise` не обновляет `_realised` после реализации генератора. Это может привести к повторной реализации генератора при последующем доступе к элементам.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "thefuck/types.py",
+        "line_start": 72,
+        "line_end": 72,
+        "category": "functional",
+        "severity": "low",
+        "comment": "Метод `_realise` не обновляет `_realised` после реализации генератора. Это может привести к повторной реализации генератора при последующем доступе к элементам.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-youtube-dl-01",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:bugsinpy-youtube-dl-01",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/youtube_dl/utils.py and +++ b/youtube_dl/utils.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: youtube-dl\nFile: youtube_dl/utils.py\n<source>\n2523 | def _match_one(filter_part, dct):\n2524 |     COMPARISON_OPERATORS = {\n2525 |         '<': operator.lt,\n2526 |         '<=': operator.le,\n2527 |         '>': operator.gt,\n2528 |         '>=': operator.ge,\n2529 |         '=': operator.eq,\n2530 |         '!=': operator.ne,\n2531 |     }\n2532 |     operator_rex = re.compile(r'''(?x)\\s*\n2533 |         (?P<key>[a-z_]+)\n2534 |         \\s*(?P<op>%s)(?P<none_inclusive>\\s*\\?)?\\s*\n2535 |         (?:\n2536 |             (?P<intval>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)|\n2537 |             (?P<quote>[\"\\'])(?P<quotedstrval>(?:\\\\.|(?!(?P=quote)|\\\\).)+?)(?P=quote)|\n2538 |             (?P<strval>(?![0-9.])[a-z0-9A-Z]*)\n2539 |         )\n2540 |         \\s*$\n2541 |         ''' % '|'.join(map(re.escape, COMPARISON_OPERATORS.keys())))\n2542 |     m = operator_rex.search(filter_part)\n2543 |     if m:\n2544 |         op = COMPARISON_OPERATORS[m.group('op')]\n2545 |         actual_value = dct.get(m.group('key'))\n2546 |         if (m.group('quotedstrval') is not None or\n2547 |             m.group('strval') is not None or\n2548 |             # If the original field is a string and matching comparisonvalue is\n2549 |             # a number we should respect the origin of the original field\n2550 |             # and process comparison value as a string (see\n2551 |             # https://github.com/rg3/youtube-dl/issues/11082).\n2552 |             actual_value is not None and m.group('intval') is not None and\n2553 |                 isinstance(actual_value, compat_str)):\n2554 |             if m.group('op') not in ('=', '!='):\n2555 |                 raise ValueError(\n2556 |                     'Operator %s does not support string values!' % m.group('op'))\n2557 |             comparison_value = m.group('quotedstrval') or m.group('strval') or m.group('intval')\n2558 |             quote = m.group('quote')\n2559 |             if quote is not None:\n2560 |                 comparison_value = comparison_value.replace(r'\\%s' % quote, quote)\n2561 |         else:\n2562 |             try:\n2563 |                 comparison_value = int(m.group('intval'))\n2564 |             except ValueError:\n2565 |                 comparison_value = parse_filesize(m.group('intval'))\n2566 |                 if comparison_value is None:\n2567 |                     comparison_value = parse_filesize(m.group('intval') + 'B')\n2568 |                 if comparison_value is None:\n2569 |                     raise ValueError(\n2570 |                         'Invalid integer value %r in filter part %r' % (\n2571 |                             m.group('intval'), filter_part))\n2572 |         if actual_value is None:\n2573 |             return m.group('none_inclusive')\n2574 |         return op(actual_value, comparison_value)\n2575 | \n2576 |     UNARY_OPERATORS = {\n2577 |         '': lambda v: v is not None,\n2578 |         '!': lambda v: v is None,\n2579 |     }\n2580 |     operator_rex = re.compile(r'''(?x)\\s*\n2581 |         (?P<op>%s)\\s*(?P<key>[a-z_]+)\n2582 |         \\s*$\n2583 |         ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))\n2584 |     m = operator_rex.search(filter_part)\n2585 |     if m:\n2586 |         op = UNARY_OPERATORS[m.group('op')]\n2587 |         actual_value = dct.get(m.group('key'))\n2588 |         return op(actual_value)\n2589 | \n2590 |     raise ValueError('Invalid filter part %r' % filter_part)\n</source>\n",
+  "prompt_sha256": "3fc21056cf042b41fc50cc3fba1dbc52fa611d57a953c131649ae6b2b8210dc2",
+  "format_sha256": "d02abed1f6d32503c986deb19636cce72fe04bc9fb4cb1405e9eaff54779c08a",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T13:31:50.785704+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T13:32:48.969587238Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 2557,\n      \"line_end\": 2557,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"В строке 2557 переменная `comparison_value` может содержать значение из `m.group('intval')`, даже если оно было обработано как строка в блоке `if` (строки 2546-2560). Если `m.group('quotedstrval')` и `m.group('strval')` равны `None`, а `m.group('intval')` содержит числовое значение, оно будет использовано. Однако, если `m.group('intval')` содержит строку, которая не была корректно обработана как строка (например, из-за логики `or`), это может привести к несоответствию типов при сравнении.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 58183413590,
+        "load_duration": 688003,
+        "prompt_eval_count": 1473,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration": 29045859000,
+        "eval_count": 270,
+        "eval_duration": 29021310000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 2557,\n      \"line_end\": 2557,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"В строке 2557 переменная `comparison_value` может содержать значение из `m.group('intval')`, даже если оно было обработано как строка в блоке `if` (строки 2546-2560). Если `m.group('quotedstrval')` и `m.group('strval')` равны `None`, а `m.group('intval')` содержит числовое значение, оно будет использовано. Однако, если `m.group('intval')` содержит строку, которая не была корректно обработана как строка (например, из-за логики `or`), это может привести к несоответствию типов при сравнении.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "youtube_dl/utils.py",
+            "line_start": 2557,
+            "line_end": 2557,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В строке 2557 переменная `comparison_value` может содержать значение из `m.group('intval')`, даже если оно было обработано как строка в блоке `if` (строки 2546-2560). Если `m.group('quotedstrval')` и `m.group('strval')` равны `None`, а `m.group('intval')` содержит числовое значение, оно будет использовано. Однако, если `m.group('intval')` содержит строку, которая не была корректно обработана как строка (например, из-за логики `or`), это может привести к несоответствию типов при сравнении.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T13:32:48.970129+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T13:32:48.969587238Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 2557,\n      \"line_end\": 2557,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"В строке 2557 переменная `comparison_value` может содержать значение из `m.group('intval')`, даже если оно было обработано как строка в блоке `if` (строки 2546-2560). Если `m.group('quotedstrval')` и `m.group('strval')` равны `None`, а `m.group('intval')` содержит числовое значение, оно будет использовано. Однако, если `m.group('intval')` содержит строку, которая не была корректно обработана как строка (например, из-за логики `or`), это может привести к несоответствию типов при сравнении.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 58183413590,
+    "load_duration": 688003,
+    "prompt_eval_count": 1473,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 29045859000,
+    "eval_count": 270,
+    "eval_duration": 29021310000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 2557,\n      \"line_end\": 2557,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"В строке 2557 переменная `comparison_value` может содержать значение из `m.group('intval')`, даже если оно было обработано как строка в блоке `if` (строки 2546-2560). Если `m.group('quotedstrval')` и `m.group('strval')` равны `None`, а `m.group('intval')` содержит числовое значение, оно будет использовано. Однако, если `m.group('intval')` содержит строку, которая не была корректно обработана как строка (например, из-за логики `or`), это может привести к несоответствию типов при сравнении.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "youtube_dl/utils.py",
+        "line_start": 2557,
+        "line_end": 2557,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В строке 2557 переменная `comparison_value` может содержать значение из `m.group('intval')`, даже если оно было обработано как строка в блоке `if` (строки 2546-2560). Если `m.group('quotedstrval')` и `m.group('strval')` равны `None`, а `m.group('intval')` содержит числовое значение, оно будет использовано. Однако, если `m.group('intval')` содержит строку, которая не была корректно обработана как строка (например, из-за логики `or`), это может привести к несоответствию типов при сравнении.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

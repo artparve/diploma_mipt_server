@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-16901",
+  "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16901",
+  "run_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/db/models/sql/where.py and +++ b/django/db/models/sql/where.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/db/models/sql/where.py\n<source>\n   1 | \"\"\"\n   2 | Code to manage the creation and SQL rendering of 'where' constraints.\n   3 | \"\"\"\n   4 | import operator\n   5 | from functools import reduce\n   6 | \n   7 | from django.core.exceptions import EmptyResultSet, FullResultSet\n   8 | from django.db.models.expressions import Case, When\n   9 | from django.db.models.lookups import Exact\n  10 | from django.utils import tree\n  11 | from django.utils.functional import cached_property\n  12 | \n  13 | # Connection types\n  14 | AND = \"AND\"\n  15 | OR = \"OR\"\n  16 | XOR = \"XOR\"\n  17 | \n  18 | \n  19 | class WhereNode(tree.Node):\n  20 |     \"\"\"\n  21 |     An SQL WHERE clause.\n  22 | \n  23 |     The class is tied to the Query class that created it (in order to create\n  24 |     the correct SQL).\n  25 | \n  26 |     A child is usually an expression producing boolean values. Most likely the\n  27 |     expression is a Lookup instance.\n  28 | \n  29 |     However, a child could also be any class with as_sql() and either\n  30 |     relabeled_clone() method or relabel_aliases() and clone() methods and\n  31 |     contains_aggregate attribute.\n  32 |     \"\"\"\n  33 | \n  34 |     default = AND\n  35 |     resolved = False\n  36 |     conditional = True\n  37 | \n  38 |     def split_having_qualify(self, negated=False, must_group_by=False):\n  39 |         \"\"\"\n  40 |         Return three possibly None nodes: one for those parts of self that\n  41 |         should be included in the WHERE clause, one for those parts of self\n  42 |         that must be included in the HAVING clause, and one for those parts\n  43 |         that refer to window functions.\n  44 |         \"\"\"\n  45 |         if not self.contains_aggregate and not self.contains_over_clause:\n  46 |             return self, None, None\n  47 |         in_negated = negated ^ self.negated\n  48 |         # Whether or not children must be connected in the same filtering\n  49 |         # clause (WHERE > HAVING > QUALIFY) to maintain logical semantic.\n  50 |         must_remain_connected = (\n  51 |             (in_negated and self.connector == AND)\n  52 |             or (not in_negated and self.connector == OR)\n  53 |             or self.connector == XOR\n  54 |         )\n  55 |         if (\n  56 |             must_remain_connected\n  57 |             and self.contains_aggregate\n  58 |             and not self.contains_over_clause\n  59 |         ):\n  60 |             # It's must cheaper to short-circuit and stash everything in the\n  61 |             # HAVING clause than split children if possible.\n  62 |             return None, self, None\n  63 |         where_parts = []\n  64 |         having_parts = []\n  65 |         qualify_parts = []\n  66 |         for c in self.children:\n  67 |             if hasattr(c, \"split_having_qualify\"):\n  68 |                 where_part, having_part, qualify_part = c.split_having_qualify(\n  69 |                     in_negated, must_group_by\n  70 |                 )\n  71 |                 if where_part is not None:\n  72 |                     where_parts.append(where_part)\n  73 |                 if having_part is not None:\n  74 |                     having_parts.append(having_part)\n  75 |                 if qualify_part is not None:\n  76 |                     qualify_parts.append(qualify_part)\n  77 |             elif c.contains_over_clause:\n  78 |                 qualify_parts.append(c)\n  79 |             elif c.contains_aggregate:\n  80 |                 having_parts.append(c)\n  81 |             else:\n  82 |                 where_parts.append(c)\n  83 |         if must_remain_connected and qualify_parts:\n  84 |             # Disjunctive heterogeneous predicates can be pushed down to\n  85 |             # qualify as long as no conditional aggregation is involved.\n  86 |             if not where_parts or (where_parts and not must_group_by):\n  87 |                 return None, None, self\n  88 |             elif where_parts:\n  89 |                 # In theory this should only be enforced when dealing with\n  90 |                 # where_parts containing predicates against multi-valued\n  91 |                 # relationships that could affect aggregation results but this\n  92 |                 # is complex to infer properly.\n  93 |                 raise NotImplementedError(\n  94 |                     \"Heterogeneous disjunctive predicates against window functions are \"\n  95 |                     \"not implemented when performing conditional aggregation.\"\n  96 |                 )\n  97 |         where_node = (\n  98 |             self.create(where_parts, self.connector, self.negated)\n  99 |             if where_parts\n 100 |             else None\n 101 |         )\n 102 |         having_node = (\n 103 |             self.create(having_parts, self.connector, self.negated)\n 104 |             if having_parts\n 105 |             else None\n 106 |         )\n 107 |         qualify_node = (\n 108 |             self.create(qualify_parts, self.connector, self.negated)\n 109 |             if qualify_parts\n 110 |             else None\n 111 |         )\n 112 |         return where_node, having_node, qualify_node\n 113 | \n 114 |     def as_sql(self, compiler, connection):\n 115 |         \"\"\"\n 116 |         Return the SQL version of the where clause and the value to be\n 117 |         substituted in. Return '', [] if this node matches everything,\n 118 |         None, [] if this node is empty, and raise EmptyResultSet if this\n 119 |         node can't match anything.\n 120 |         \"\"\"\n 121 |         result = []\n 122 |         result_params = []\n 123 |         if self.connector == AND:\n 124 |             full_needed, empty_needed = len(self.children), 1\n 125 |         else:\n 126 |             full_needed, empty_needed = 1, len(self.children)\n 127 | \n 128 |         if self.connector == XOR and not connection.features.supports_logical_xor:\n 129 |             # Convert if the database doesn't support XOR:\n 130 |             #   a XOR b XOR c XOR ...\n 131 |             # to:\n 132 |             #   (a OR b OR c OR ...) AND (a + b + c + ...) == 1\n 133 |             lhs = self.__class__(self.children, OR)\n 134 |             rhs_sum = reduce(\n 135 |                 operator.add,\n 136 |                 (Case(When(c, then=1), default=0) for c in self.children),\n 137 |             )\n 138 |             rhs = Exact(1, rhs_sum)\n 139 |             return self.__class__([lhs, rhs], AND, self.negated).as_sql(\n 140 |                 compiler, connection\n 141 |             )\n 142 | \n 143 |         for child in self.children:\n 144 |             try:\n 145 |                 sql, params = compiler.compile(child)\n 146 |             except EmptyResultSet:\n 147 |                 empty_needed -= 1\n 148 |             except FullResultSet:\n 149 |                 full_needed -= 1\n</source>\n",
+  "prompt_sha256": "4809abee28388f56627a4771a18af8e7f3c44ea2726ae06d184112716685ff65",
+  "format_sha256": "e797abf141c57422d3ae1d389be66aae1786c3efa70df41fcdfa55f21082b8bd",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T21:53:51.185039+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "huihui_ai/qwen3.5-abliterated:4B",
+        "created_at": "2026-12-23T21:55:24.968583342Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/sql/where.py\",\n      \"line_start\": 128,\n      \"line_end\": 141,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе split_having_qualify при must_remain_connected=True и наличии qualify_parts возвращается (None, None, self) только если where_parts пуст или (где_parts не пуст и must_group_by=False). В данном случае self не разбивается на три части, а весь узел возвращается в qualify, что может привести к неправильной генерации SQL, если где-то требуется и WHERE и HAVING. Это может вызвать ошибку или неверный результат, если в children есть агрегатные выражения, которые должны быть обработаны в HAVING, а не в QUALIFY.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 93782892986,
+        "load_duration": 740702,
+        "prompt_eval_count": 2215,
+        "prompt_eval_cached_count": 99,
+        "prompt_eval_duration": 80793186000,
+        "eval_count": 225,
+        "eval_duration": 12949528000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/sql/where.py\",\n      \"line_start\": 128,\n      \"line_end\": 141,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе split_having_qualify при must_remain_connected=True и наличии qualify_parts возвращается (None, None, self) только если where_parts пуст или (где_parts не пуст и must_group_by=False). В данном случае self не разбивается на три части, а весь узел возвращается в qualify, что может привести к неправильной генерации SQL, если где-то требуется и WHERE и HAVING. Это может вызвать ошибку или неверный результат, если в children есть агрегатные выражения, которые должны быть обработаны в HAVING, а не в QUALIFY.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/db/models/sql/where.py",
+            "line_start": 128,
+            "line_end": 141,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "В методе split_having_qualify при must_remain_connected=True и наличии qualify_parts возвращается (None, None, self) только если where_parts пуст или (где_parts не пуст и must_group_by=False). В данном случае self не разбивается на три части, а весь узел возвращается в qualify, что может привести к неправильной генерации SQL, если где-то требуется и WHERE и HAVING. Это может вызвать ошибку или неверный результат, если в children есть агрегатные выражения, которые должны быть обработаны в HAVING, а не в QUALIFY.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T21:55:24.969116+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "huihui_ai/qwen3.5-abliterated:4B",
+    "created_at": "2026-12-23T21:55:24.968583342Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/sql/where.py\",\n      \"line_start\": 128,\n      \"line_end\": 141,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе split_having_qualify при must_remain_connected=True и наличии qualify_parts возвращается (None, None, self) только если where_parts пуст или (где_parts не пуст и must_group_by=False). В данном случае self не разбивается на три части, а весь узел возвращается в qualify, что может привести к неправильной генерации SQL, если где-то требуется и WHERE и HAVING. Это может вызвать ошибку или неверный результат, если в children есть агрегатные выражения, которые должны быть обработаны в HAVING, а не в QUALIFY.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 93782892986,
+    "load_duration": 740702,
+    "prompt_eval_count": 2215,
+    "prompt_eval_cached_count": 99,
+    "prompt_eval_duration": 80793186000,
+    "eval_count": 225,
+    "eval_duration": 12949528000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/models/sql/where.py\",\n      \"line_start\": 128,\n      \"line_end\": 141,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В методе split_having_qualify при must_remain_connected=True и наличии qualify_parts возвращается (None, None, self) только если where_parts пуст или (где_parts не пуст и must_group_by=False). В данном случае self не разбивается на три части, а весь узел возвращается в qualify, что может привести к неправильной генерации SQL, если где-то требуется и WHERE и HAVING. Это может вызвать ошибку или неверный результат, если в children есть агрегатные выражения, которые должны быть обработаны в HAVING, а не в QUALIFY.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/db/models/sql/where.py",
+        "line_start": 128,
+        "line_end": 141,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "В методе split_having_qualify при must_remain_connected=True и наличии qualify_parts возвращается (None, None, self) только если where_parts пуст или (где_parts не пуст и must_group_by=False). В данном случае self не разбивается на три части, а весь узел возвращается в qualify, что может привести к неправильной генерации SQL, если где-то требуется и WHERE и HAVING. Это может вызвать ошибку или неверный результат, если в children есть агрегатные выражения, которые должны быть обработаны в HAVING, а не в QUALIFY.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-16",
+  "review_id": "granite4.1-8b-q4_K_M-d7cffc595eae-json_schema:bugsinpy-black-16",
+  "run_id": "granite4.1-8b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/black.py and +++ b/black.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: black.py\n<source>\n2934 | def gen_python_files_in_dir(\n2935 |     path: Path,\n2936 |     root: Path,\n2937 |     include: Pattern[str],\n2938 |     exclude: Pattern[str],\n2939 |     report: \"Report\",\n2940 | ) -> Iterator[Path]:\n2941 |     \"\"\"Generate all files under `path` whose paths are not excluded by the\n2942 |     `exclude` regex, but are included by the `include` regex.\n2943 | \n2944 |     `report` is where output about exclusions goes.\n2945 |     \"\"\"\n2946 |     assert root.is_absolute(), f\"INTERNAL ERROR: `root` must be absolute but is {root}\"\n2947 |     for child in path.iterdir():\n2948 |         normalized_path = \"/\" + child.resolve().relative_to(root).as_posix()\n2949 |         if child.is_dir():\n2950 |             normalized_path += \"/\"\n2951 |         exclude_match = exclude.search(normalized_path)\n2952 |         if exclude_match and exclude_match.group(0):\n2953 |             report.path_ignored(child, f\"matches the --exclude regular expression\")\n2954 |             continue\n2955 | \n2956 |         if child.is_dir():\n2957 |             yield from gen_python_files_in_dir(child, root, include, exclude, report)\n2958 | \n2959 |         elif child.is_file():\n2960 |             include_match = include.search(normalized_path)\n2961 |             if include_match:\n2962 |                 yield child\n</source>\n",
+  "prompt_sha256": "c41bb0c8b0edc0a7227451695c6a88809f1044826b0d8e29453d6ad6894df62b",
+  "format_sha256": "00a03853a3ec1901b16c7b272c9f9de9080926f8dee4d3ef782f4479bb7fa200",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T15:44:30.134449+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "granite4.1:8b-q4_K_M",
+        "created_at": "2026-12-23T15:45:02.230650627Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2946,\n      \"line_end\": 2946,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ строке 2946 используется оператор assert для проверки того, что аргумент `root` является абсолютным путем. Однако, если `root` не является абсолютным путем, будет вызван AssertionError с сообщением \\\"INTERNAL ERROR: `root` must be absolute but is {root}\\\". Это может привести к непредвиденному завершению программы в случае неправильного входного значения. Чтобы избежать этой ошибки, следует заменить assert на условный оператор if и обработку некритической ошибки, например, с помощью raise ValueError.\\n\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 32095657885,
+        "load_duration": 638701,
+        "prompt_eval_count": 546,
+        "prompt_eval_cached_count": 123,
+        "prompt_eval_duration": 5478033000,
+        "eval_count": 271,
+        "eval_duration": 26584980000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2946,\n      \"line_end\": 2946,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ строке 2946 используется оператор assert для проверки того, что аргумент `root` является абсолютным путем. Однако, если `root` не является абсолютным путем, будет вызван AssertionError с сообщением \\\"INTERNAL ERROR: `root` must be absolute but is {root}\\\". Это может привести к непредвиденному завершению программы в случае неправильного входного значения. Чтобы избежать этой ошибки, следует заменить assert на условный оператор if и обработку некритической ошибки, например, с помощью raise ValueError.\\n\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "black.py",
+            "line_start": 2946,
+            "line_end": 2946,
+            "category": "functional",
+            "severity": "high",
+            "comment": "ru\nВ строке 2946 используется оператор assert для проверки того, что аргумент `root` является абсолютным путем. Однако, если `root` не является абсолютным путем, будет вызван AssertionError с сообщением \"INTERNAL ERROR: `root` must be absolute but is {root}\". Это может привести к непредвиденному завершению программы в случае неправильного входного значения. Чтобы избежать этой ошибки, следует заменить assert на условный оператор if и обработку некритической ошибки, например, с помощью raise ValueError.\n",
+            "proposed_patch": null,
+            "confidence": 0.9
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T15:45:02.231110+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "granite4.1:8b-q4_K_M",
+    "created_at": "2026-12-23T15:45:02.230650627Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2946,\n      \"line_end\": 2946,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ строке 2946 используется оператор assert для проверки того, что аргумент `root` является абсолютным путем. Однако, если `root` не является абсолютным путем, будет вызван AssertionError с сообщением \\\"INTERNAL ERROR: `root` must be absolute but is {root}\\\". Это может привести к непредвиденному завершению программы в случае неправильного входного значения. Чтобы избежать этой ошибки, следует заменить assert на условный оператор if и обработку некритической ошибки, например, с помощью raise ValueError.\\n\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 32095657885,
+    "load_duration": 638701,
+    "prompt_eval_count": 546,
+    "prompt_eval_cached_count": 123,
+    "prompt_eval_duration": 5478033000,
+    "eval_count": 271,
+    "eval_duration": 26584980000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 2946,\n      \"line_end\": 2946,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ строке 2946 используется оператор assert для проверки того, что аргумент `root` является абсолютным путем. Однако, если `root` не является абсолютным путем, будет вызван AssertionError с сообщением \\\"INTERNAL ERROR: `root` must be absolute but is {root}\\\". Это может привести к непредвиденному завершению программы в случае неправильного входного значения. Чтобы избежать этой ошибки, следует заменить assert на условный оператор if и обработку некритической ошибки, например, с помощью raise ValueError.\\n\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "black.py",
+        "line_start": 2946,
+        "line_end": 2946,
+        "category": "functional",
+        "severity": "high",
+        "comment": "ru\nВ строке 2946 используется оператор assert для проверки того, что аргумент `root` является абсолютным путем. Однако, если `root` не является абсолютным путем, будет вызван AssertionError с сообщением \"INTERNAL ERROR: `root` must be absolute but is {root}\". Это может привести к непредвиденному завершению программы в случае неправильного входного значения. Чтобы избежать этой ошибки, следует заменить assert на условный оператор if и обработку некритической ошибки, например, с помощью raise ValueError.\n",
+        "proposed_patch": null,
+        "confidence": 0.9
+      }
+    ]
+  }
+}

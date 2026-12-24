@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15037",
+  "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15037",
+  "run_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/core/management/commands/inspectdb.py and +++ b/django/core/management/commands/inspectdb.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/core/management/commands/inspectdb.py\n<source>\n 108 | \n 109 |                     used_column_names.append(att_name)\n 110 |                     column_to_field_name[column_name] = att_name\n 111 | \n 112 |                     # Add primary_key and unique, if necessary.\n 113 |                     if column_name == primary_key_column:\n 114 |                         extra_params['primary_key'] = True\n 115 |                     elif column_name in unique_columns:\n 116 |                         extra_params['unique'] = True\n 117 | \n 118 |                     if is_relation:\n 119 |                         if extra_params.pop('unique', False) or extra_params.get('primary_key'):\n 120 |                             rel_type = 'OneToOneField'\n 121 |                         else:\n 122 |                             rel_type = 'ForeignKey'\n 123 |                         rel_to = (\n 124 |                             \"self\" if relations[column_name][1] == table_name\n 125 |                             else table2model(relations[column_name][1])\n 126 |                         )\n 127 |                         if rel_to in known_models:\n 128 |                             field_type = '%s(%s' % (rel_type, rel_to)\n 129 |                         else:\n 130 |                             field_type = \"%s('%s'\" % (rel_type, rel_to)\n 131 |                     else:\n 132 |                         # Calling `get_field_type` to get the field type string and any\n 133 |                         # additional parameters and notes.\n 134 |                         field_type, field_params, field_notes = self.get_field_type(connection, table_name, row)\n 135 |                         extra_params.update(field_params)\n 136 |                         comment_notes.extend(field_notes)\n</source>\n",
+  "prompt_sha256": "6858ce6f57bfd7d218cb9ecc27b89214f0bc7b5488531c2f5dc2275f5443f633",
+  "format_sha256": "c61d7b6c3bcb410f03eb55f6c1fe2b1d65bbbe8841a40c12942ced899d79ecd7",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T22:09:19.842198+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "huihui_ai/qwen3.5-abliterated:4B",
+        "created_at": "2026-12-23T22:09:49.837765252Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/core/management/commands/inspectdb.py\",\n      \"line_start\": 119,\n      \"line_end\": 120,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 119 используется метод pop() для извлечения ключа ’unique’ из словаря extra_params, что может привести к потере значения, если оно уже было добавлено ранее. Это может вызвать ошибку, если later используется это значение.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 29994954560,
+        "load_duration": 644192,
+        "prompt_eval_count": 675,
+        "prompt_eval_cached_count": 120,
+        "prompt_eval_duration": 21041828000,
+        "eval_count": 162,
+        "eval_duration": 8898796000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/core/management/commands/inspectdb.py\",\n      \"line_start\": 119,\n      \"line_end\": 120,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 119 используется метод pop() для извлечения ключа ’unique’ из словаря extra_params, что может привести к потере значения, если оно уже было добавлено ранее. Это может вызвать ошибку, если later используется это значение.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/core/management/commands/inspectdb.py",
+            "line_start": 119,
+            "line_end": 120,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "В строке 119 используется метод pop() для извлечения ключа ’unique’ из словаря extra_params, что может привести к потере значения, если оно уже было добавлено ранее. Это может вызвать ошибку, если later используется это значение.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T22:09:49.838273+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "huihui_ai/qwen3.5-abliterated:4B",
+    "created_at": "2026-12-23T22:09:49.837765252Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/core/management/commands/inspectdb.py\",\n      \"line_start\": 119,\n      \"line_end\": 120,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 119 используется метод pop() для извлечения ключа ’unique’ из словаря extra_params, что может привести к потере значения, если оно уже было добавлено ранее. Это может вызвать ошибку, если later используется это значение.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 29994954560,
+    "load_duration": 644192,
+    "prompt_eval_count": 675,
+    "prompt_eval_cached_count": 120,
+    "prompt_eval_duration": 21041828000,
+    "eval_count": 162,
+    "eval_duration": 8898796000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/core/management/commands/inspectdb.py\",\n      \"line_start\": 119,\n      \"line_end\": 120,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 119 используется метод pop() для извлечения ключа ’unique’ из словаря extra_params, что может привести к потере значения, если оно уже было добавлено ранее. Это может вызвать ошибку, если later используется это значение.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/core/management/commands/inspectdb.py",
+        "line_start": 119,
+        "line_end": 120,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "В строке 119 используется метод pop() для извлечения ключа ’unique’ из словаря extra_params, что может привести к потере значения, если оно уже было добавлено ранее. Это может вызвать ошибку, если later используется это значение.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

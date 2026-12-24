@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-16595",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:swebench-django-django-16595",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/db/migrations/operations/fields.py and +++ b/django/db/migrations/operations/fields.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/db/migrations/operations/fields.py\n<source>\n 239 |     def database_backwards(self, app_label, schema_editor, from_state, to_state):\n 240 |         self.database_forwards(app_label, schema_editor, from_state, to_state)\n 241 | \n 242 |     def describe(self):\n 243 |         return \"Alter field %s on %s\" % (self.name, self.model_name)\n 244 | \n 245 |     @property\n 246 |     def migration_name_fragment(self):\n 247 |         return \"alter_%s_%s\" % (self.model_name_lower, self.name_lower)\n 248 | \n 249 |     def reduce(self, operation, app_label):\n 250 |         if isinstance(operation, RemoveField) and self.is_same_field_operation(\n 251 |             operation\n 252 |         ):\n 253 |             return [operation]\n 254 |         elif (\n 255 |             isinstance(operation, RenameField)\n 256 |             and self.is_same_field_operation(operation)\n 257 |             and self.field.db_column is None\n 258 |         ):\n 259 |             return [\n 260 |                 operation,\n 261 |                 AlterField(\n 262 |                     model_name=self.model_name,\n 263 |                     name=operation.new_name,\n 264 |                     field=self.field,\n 265 |                 ),\n 266 |             ]\n 267 |         return super().reduce(operation, app_label)\n</source>\n",
+  "prompt_sha256": "97d1eac34ed06973bed43b3d0634dc589781ac3cfe0a4ff5de1cffc94fbf5cb9",
+  "format_sha256": "62e57625e416507e562d2e1f9c25df078178684740293db3b98b9b461b6e82a3",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T13:56:06.996028+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T13:56:36.388170643Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/fields.py\",\n      \"line_start\": 239,\n      \"line_end\": 240,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод database_backwards вызывает database_forwards вместо выполнения логики для отката миграции. Это приведет к тому, что при выполнении команды 'migrate' в обратном направлении (rollback) изменения будут применяться в прямом направлении, что нарушает целостность базы данных.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 1.0\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 29391653826,
+        "load_duration": 824490,
+        "prompt_eval_count": 686,
+        "prompt_eval_cached_count": 96,
+        "prompt_eval_duration": 11672677000,
+        "eval_count": 175,
+        "eval_duration": 17521682000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/fields.py\",\n      \"line_start\": 239,\n      \"line_end\": 240,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод database_backwards вызывает database_forwards вместо выполнения логики для отката миграции. Это приведет к тому, что при выполнении команды 'migrate' в обратном направлении (rollback) изменения будут применяться в прямом направлении, что нарушает целостность базы данных.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 1.0\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/db/migrations/operations/fields.py",
+            "line_start": 239,
+            "line_end": 240,
+            "category": "functional",
+            "severity": "high",
+            "comment": "Метод database_backwards вызывает database_forwards вместо выполнения логики для отката миграции. Это приведет к тому, что при выполнении команды 'migrate' в обратном направлении (rollback) изменения будут применяться в прямом направлении, что нарушает целостность базы данных.",
+            "proposed_patch": "null",
+            "confidence": 1.0
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T13:56:36.388698+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T13:56:36.388170643Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/fields.py\",\n      \"line_start\": 239,\n      \"line_end\": 240,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод database_backwards вызывает database_forwards вместо выполнения логики для отката миграции. Это приведет к тому, что при выполнении команды 'migrate' в обратном направлении (rollback) изменения будут применяться в прямом направлении, что нарушает целостность базы данных.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 1.0\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 29391653826,
+    "load_duration": 824490,
+    "prompt_eval_count": 686,
+    "prompt_eval_cached_count": 96,
+    "prompt_eval_duration": 11672677000,
+    "eval_count": 175,
+    "eval_duration": 17521682000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/db/migrations/operations/fields.py\",\n      \"line_start\": 239,\n      \"line_end\": 240,\n      \"category\": \"functional\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод database_backwards вызывает database_forwards вместо выполнения логики для отката миграции. Это приведет к тому, что при выполнении команды 'migrate' в обратном направлении (rollback) изменения будут применяться в прямом направлении, что нарушает целостность базы данных.\",\n      \"proposed_patch\": \"null\",\n      \"confidence\": 1.0\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/db/migrations/operations/fields.py",
+        "line_start": 239,
+        "line_end": 240,
+        "category": "functional",
+        "severity": "high",
+        "comment": "Метод database_backwards вызывает database_forwards вместо выполнения логики для отката миграции. Это приведет к тому, что при выполнении команды 'migrate' в обратном направлении (rollback) изменения будут применяться в прямом направлении, что нарушает целостность базы данных.",
+        "proposed_patch": "null",
+        "confidence": 1.0
+      }
+    ]
+  }
+}

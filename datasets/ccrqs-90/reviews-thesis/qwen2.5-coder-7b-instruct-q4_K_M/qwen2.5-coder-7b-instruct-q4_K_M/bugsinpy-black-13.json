@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-13",
+  "review_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema:bugsinpy-black-13",
+  "run_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/blib2to3/pgen2/tokenize.py and +++ b/blib2to3/pgen2/tokenize.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: blib2to3/pgen2/tokenize.py\n<source>\n 494 |                     token[:3] in single_quoted:\n 495 |                     if token[-1] == '\\n':                  # continued string\n 496 |                         strstart = (lnum, start)\n 497 |                         endprog = (endprogs[initial] or endprogs[token[1]] or\n 498 |                                    endprogs[token[2]])\n 499 |                         contstr, needcont = line[start:], 1\n 500 |                         contline = line\n 501 |                         break\n 502 |                     else:                                  # ordinary string\n 503 |                         if stashed:\n 504 |                             yield stashed\n 505 |                             stashed = None\n 506 |                         yield (STRING, token, spos, epos, line)\n 507 |                 elif initial.isidentifier():               # ordinary name\n 508 |                     if token in ('async', 'await'):\n 509 |                         if async_def:\n 510 |                             yield (ASYNC if token == 'async' else AWAIT,\n 511 |                                    token, spos, epos, line)\n 512 |                             continue\n 513 | \n 514 |                     tok = (NAME, token, spos, epos, line)\n 515 |                     if token == 'async' and not stashed:\n 516 |                         stashed = tok\n 517 |                         continue\n 518 | \n 519 |                     if token == 'def':\n 520 |                         if (stashed\n 521 |                                 and stashed[0] == NAME\n 522 |                                 and stashed[1] == 'async'):\n 523 | \n 524 |                             async_def = True\n 525 |                             async_def_indent = indents[-1]\n 526 | \n 527 |                             yield (ASYNC, stashed[1],\n 528 |                                    stashed[2], stashed[3],\n 529 |                                    stashed[4])\n 530 |                             stashed = None\n 531 | \n 532 |                     if stashed:\n 533 |                         yield stashed\n 534 |                         stashed = None\n 535 | \n 536 |                     yield tok\n 537 |                 elif initial == '\\\\':                      # continued stmt\n 538 |                     # This yield is new; needed for better idempotency:\n 539 |                     if stashed:\n 540 |                         yield stashed\n 541 |                         stashed = None\n 542 |                     yield (NL, token, spos, (lnum, pos), line)\n 543 |                     continued = 1\n 544 |                 else:\n 545 |                     if initial in '([{': parenlev = parenlev + 1\n 546 |                     elif initial in ')]}': parenlev = parenlev - 1\n 547 |                     if stashed:\n 548 |                         yield stashed\n 549 |                         stashed = None\n 550 |                     yield (OP, token, spos, epos, line)\n 551 |             else:\n 552 |                 yield (ERRORTOKEN, line[pos],\n 553 |                            (lnum, pos), (lnum, pos+1), line)\n 554 |                 pos = pos + 1\n 555 | \n 556 |     if stashed:\n</source>\n",
+  "prompt_sha256": "8acfab0a8aa34d673c6a7ed6eb84321e697ebe4e98a140cc608f2c1e6b1673ff",
+  "format_sha256": "2204515a21c2431c160743115fe9848cb3c6e9556cdf9236817b38c777a5e084",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T07:44:17.628918+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+        "created_at": "2026-12-23T07:44:44.80699466Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/tokenize.py\",\n      \"line_start\": 495,\n      \"line_end\": 495,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Проверка на наличие символа '\\\\n' в конце строки не всегда корректна, так как она не учитывает случай, когда строка заканчивается на символе '\\\\n' без продолжения. Это может привести к неправильной обработке строковых литералов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 27177468452,
+        "load_duration": 732306,
+        "prompt_eval_count": 1083,
+        "prompt_eval_cached_count": 144,
+        "prompt_eval_duration": 12872675000,
+        "eval_count": 164,
+        "eval_duration": 14250546000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/tokenize.py\",\n      \"line_start\": 495,\n      \"line_end\": 495,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Проверка на наличие символа '\\\\n' в конце строки не всегда корректна, так как она не учитывает случай, когда строка заканчивается на символе '\\\\n' без продолжения. Это может привести к неправильной обработке строковых литералов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "blib2to3/pgen2/tokenize.py",
+            "line_start": 495,
+            "line_end": 495,
+            "category": "functional",
+            "severity": "low",
+            "comment": "Проверка на наличие символа '\\n' в конце строки не всегда корректна, так как она не учитывает случай, когда строка заканчивается на символе '\\n' без продолжения. Это может привести к неправильной обработке строковых литералов.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T07:44:44.807571+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+    "created_at": "2026-12-23T07:44:44.80699466Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/tokenize.py\",\n      \"line_start\": 495,\n      \"line_end\": 495,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Проверка на наличие символа '\\\\n' в конце строки не всегда корректна, так как она не учитывает случай, когда строка заканчивается на символе '\\\\n' без продолжения. Это может привести к неправильной обработке строковых литералов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 27177468452,
+    "load_duration": 732306,
+    "prompt_eval_count": 1083,
+    "prompt_eval_cached_count": 144,
+    "prompt_eval_duration": 12872675000,
+    "eval_count": 164,
+    "eval_duration": 14250546000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/tokenize.py\",\n      \"line_start\": 495,\n      \"line_end\": 495,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Проверка на наличие символа '\\\\n' в конце строки не всегда корректна, так как она не учитывает случай, когда строка заканчивается на символе '\\\\n' без продолжения. Это может привести к неправильной обработке строковых литералов.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "blib2to3/pgen2/tokenize.py",
+        "line_start": 495,
+        "line_end": 495,
+        "category": "functional",
+        "severity": "low",
+        "comment": "Проверка на наличие символа '\\n' в конце строки не всегда корректна, так как она не учитывает случай, когда строка заканчивается на символе '\\n' без продолжения. Это может привести к неправильной обработке строковых литералов.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

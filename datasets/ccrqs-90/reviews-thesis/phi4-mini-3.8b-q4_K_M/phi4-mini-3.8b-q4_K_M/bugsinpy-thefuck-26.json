@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-thefuck-26",
+  "review_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema:bugsinpy-thefuck-26",
+  "run_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/thefuck/rules/vagrant_up.py and +++ b/thefuck/rules/vagrant_up.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: thefuck\nFile: thefuck/rules/vagrant_up.py\n<source>\n   1 | from thefuck import shells\n   2 | \n   3 | \n   4 | def match(command, settings):\n   5 |     return command.script.startswith('vagrant ') and 'run `vagrant up`' in command.stderr.lower()\n   6 | \n   7 | \n   8 | def get_new_command(command, settings):\n   9 |     cmds = command.script.split(' ')\n  10 |     machine = \"\"\n  11 |     if len(cmds) >= 3:\n  12 |         machine = cmds[2]\n  13 |     return shells.and_(\"vagrant up \" +  machine, command.script)\n</source>\n",
+  "prompt_sha256": "93d062c98471a8819c1ac9c66059a14ee381e36f0bf780598ee6b539570fbfd0",
+  "format_sha256": "7f132292feb30d6acf62b34d088c5f85524634bdeb753bf727b186b8ebb25d7c",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T18:37:46.696410+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "phi4-mini:3.8b-q4_K_M",
+        "created_at": "2026-12-23T18:38:08.765584464Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"thefuck/rules/vagrant_up.py\",\n            \"line_start\": 1,\n            \"line_end\": 12,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Функциональный дефект: Функция get_new_command не обрабатывает случаи, когда команда содержит больше двух пробелов между аргументами. Это может привести к неправильному построению команды.\",\n            \"proposed_patch\": \"diff --git a/thefuck/rules/vagrant_up.py b/thefuck/rules/vagrant_up.py\\nindex 0000000..0000000\\n--- a/thefuck/rules/vagrant_up.py\\n+++ b/thefuck/rules/vagrant_up.py\\n@@ -1,7 +1,7 @@ from thefuck import shells\\n-+ def get_new_command(command, settings):\\n-+     cmds = command.script.split(' ')\\n-+     machine = \\\"\\\"\\n-+     if len(cmds) >= 3:\\n-+         machine = cmds[2]\\n-+     return shells.and_(\",\"confidence\": 0.5\n        }\n    ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 22068374702,
+        "load_duration": 961256,
+        "prompt_eval_count": 381,
+        "prompt_eval_cached_count": 125,
+        "prompt_eval_duration": 2637637000,
+        "eval_count": 265,
+        "eval_duration": 19295332000
+      },
+      "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"thefuck/rules/vagrant_up.py\",\n            \"line_start\": 1,\n            \"line_end\": 12,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Функциональный дефект: Функция get_new_command не обрабатывает случаи, когда команда содержит больше двух пробелов между аргументами. Это может привести к неправильному построению команды.\",\n            \"proposed_patch\": \"diff --git a/thefuck/rules/vagrant_up.py b/thefuck/rules/vagrant_up.py\\nindex 0000000..0000000\\n--- a/thefuck/rules/vagrant_up.py\\n+++ b/thefuck/rules/vagrant_up.py\\n@@ -1,7 +1,7 @@ from thefuck import shells\\n-+ def get_new_command(command, settings):\\n-+     cmds = command.script.split(' ')\\n-+     machine = \\\"\\\"\\n-+     if len(cmds) >= 3:\\n-+         machine = cmds[2]\\n-+     return shells.and_(\",\"confidence\": 0.5\n        }\n    ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "thefuck/rules/vagrant_up.py",
+            "line_start": 1,
+            "line_end": 12,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Функциональный дефект: Функция get_new_command не обрабатывает случаи, когда команда содержит больше двух пробелов между аргументами. Это может привести к неправильному построению команды.",
+            "proposed_patch": "diff --git a/thefuck/rules/vagrant_up.py b/thefuck/rules/vagrant_up.py\nindex 0000000..0000000\n--- a/thefuck/rules/vagrant_up.py\n+++ b/thefuck/rules/vagrant_up.py\n@@ -1,7 +1,7 @@ from thefuck import shells\n-+ def get_new_command(command, settings):\n-+     cmds = command.script.split(' ')\n-+     machine = \"\"\n-+     if len(cmds) >= 3:\n-+         machine = cmds[2]\n-+     return shells.and_(",
+            "confidence": 0.5
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T18:38:08.766262+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "phi4-mini:3.8b-q4_K_M",
+    "created_at": "2026-12-23T18:38:08.765584464Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"thefuck/rules/vagrant_up.py\",\n            \"line_start\": 1,\n            \"line_end\": 12,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Функциональный дефект: Функция get_new_command не обрабатывает случаи, когда команда содержит больше двух пробелов между аргументами. Это может привести к неправильному построению команды.\",\n            \"proposed_patch\": \"diff --git a/thefuck/rules/vagrant_up.py b/thefuck/rules/vagrant_up.py\\nindex 0000000..0000000\\n--- a/thefuck/rules/vagrant_up.py\\n+++ b/thefuck/rules/vagrant_up.py\\n@@ -1,7 +1,7 @@ from thefuck import shells\\n-+ def get_new_command(command, settings):\\n-+     cmds = command.script.split(' ')\\n-+     machine = \\\"\\\"\\n-+     if len(cmds) >= 3:\\n-+         machine = cmds[2]\\n-+     return shells.and_(\",\"confidence\": 0.5\n        }\n    ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 22068374702,
+    "load_duration": 961256,
+    "prompt_eval_count": 381,
+    "prompt_eval_cached_count": 125,
+    "prompt_eval_duration": 2637637000,
+    "eval_count": 265,
+    "eval_duration": 19295332000
+  },
+  "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"thefuck/rules/vagrant_up.py\",\n            \"line_start\": 1,\n            \"line_end\": 12,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Функциональный дефект: Функция get_new_command не обрабатывает случаи, когда команда содержит больше двух пробелов между аргументами. Это может привести к неправильному построению команды.\",\n            \"proposed_patch\": \"diff --git a/thefuck/rules/vagrant_up.py b/thefuck/rules/vagrant_up.py\\nindex 0000000..0000000\\n--- a/thefuck/rules/vagrant_up.py\\n+++ b/thefuck/rules/vagrant_up.py\\n@@ -1,7 +1,7 @@ from thefuck import shells\\n-+ def get_new_command(command, settings):\\n-+     cmds = command.script.split(' ')\\n-+     machine = \\\"\\\"\\n-+     if len(cmds) >= 3:\\n-+         machine = cmds[2]\\n-+     return shells.and_(\",\"confidence\": 0.5\n        }\n    ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "thefuck/rules/vagrant_up.py",
+        "line_start": 1,
+        "line_end": 12,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Функциональный дефект: Функция get_new_command не обрабатывает случаи, когда команда содержит больше двух пробелов между аргументами. Это может привести к неправильному построению команды.",
+        "proposed_patch": "diff --git a/thefuck/rules/vagrant_up.py b/thefuck/rules/vagrant_up.py\nindex 0000000..0000000\n--- a/thefuck/rules/vagrant_up.py\n+++ b/thefuck/rules/vagrant_up.py\n@@ -1,7 +1,7 @@ from thefuck import shells\n-+ def get_new_command(command, settings):\n-+     cmds = command.script.split(' ')\n-+     machine = \"\"\n-+     if len(cmds) >= 3:\n-+         machine = cmds[2]\n-+     return shells.and_(",
+        "confidence": 0.5
+      }
+    ]
+  }
+}

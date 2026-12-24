@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-tqdm-08",
+  "review_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema:bugsinpy-tqdm-08",
+  "run_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/tqdm/_tqdm.py and +++ b/tqdm/_tqdm.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: tqdm\nFile: tqdm/_tqdm.py\n<source>\n 200 |                 bar_args = {'n': n,\n 201 |                             'n_fmt': n_fmt,\n 202 |                             'total': total,\n 203 |                             'total_fmt': total_fmt,\n 204 |                             'percentage': percentage,\n 205 |                             'rate': rate if inv_rate is None else inv_rate,\n 206 |                             'rate_noinv': rate,\n 207 |                             'rate_noinv_fmt': ((format_sizeof(rate)\n 208 |                                                     if unit_scale else\n 209 |                                                     '{0:5.2f}'.format(rate))\n 210 |                                                     if rate else '?') + 'it/s',\n 211 |                             'rate_fmt': rate_fmt,\n 212 |                             'elapsed': elapsed_str,\n 213 |                             'remaining': remaining_str,\n 214 |                             'l_bar': l_bar,\n 215 |                             'r_bar': r_bar,\n 216 |                             'desc': prefix if prefix else '',\n 217 |                             # 'bar': full_bar  # replaced by procedure below\n 218 |                             }\n 219 | \n 220 |                 # Interpolate supplied bar format with the dict\n 221 |                 if '{bar}' in bar_format:\n 222 |                     # Format left/right sides of the bar, and format the bar\n 223 |                     # later in the remaining space (avoid breaking display)\n 224 |                     l_bar_user, r_bar_user = bar_format.split('{bar}')\n 225 |                     l_bar, r_bar = l_bar.format(**bar_args), r_bar.format(**bar_args)\n 226 |                 else:\n 227 |                     # Else no progress bar, we can just format and return\n 228 |                     return bar_format.format(**bar_args)\n 229 | \n 230 |             # Formatting progress bar\n 231 |             # space available for bar's display\n 232 |             N_BARS = max(1, ncols - len(l_bar) - len(r_bar)) if ncols \\\n 233 |                 else 10\n 234 | \n 235 |             # format bar depending on availability of unicode/ascii chars\n 236 |             if ascii:\n 237 |                 bar_length, frac_bar_length = divmod(\n 238 |                     int(frac * N_BARS * 10), 10)\n 239 | \n 240 |                 bar = '#' * bar_length\n 241 |                 frac_bar = chr(48 + frac_bar_length) if frac_bar_length \\\n 242 |                     else ' '\n 243 | \n 244 |             else:\n 245 |                 bar_length, frac_bar_length = divmod(int(frac * N_BARS * 8), 8)\n 246 | \n 247 |                 bar = _unich(0x2588) * bar_length\n 248 |                 frac_bar = _unich(0x2590 - frac_bar_length) \\\n 249 |                     if frac_bar_length else ' '\n 250 | \n 251 |             # whitespace padding\n 252 |             if bar_length < N_BARS:\n 253 |                 full_bar = bar + frac_bar + \\\n 254 |                     ' ' * max(N_BARS - bar_length - 1, 0)\n 255 |             else:\n 256 |                 full_bar = bar + \\\n</source>\n",
+  "prompt_sha256": "b2000707b9b076bcf09360fef02d71f8b57d408c51b40f15698571f94501e3e3",
+  "format_sha256": "b438ac6896a2597399b7ebb933b5a040d800a828c9c1f694713564e115dfd223",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T10:51:41.298884+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+        "created_at": "2026-12-23T10:52:52.22738307Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"tqdm/_tqdm.py\",\n      \"line_start\": 256,\n      \"line_end\": 256,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Потенциальная ошибка при формировании полной строки прогресс-бара. Если bar_length равно N_BARS, то frac_bar не добавляется, что может привести к некорректному отображению прогресса.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 70927703937,
+        "load_duration": 897500,
+        "prompt_eval_count": 1069,
+        "prompt_eval_cached_count": 251,
+        "prompt_eval_duration": 34117538000,
+        "eval_count": 149,
+        "eval_duration": 36743940000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"tqdm/_tqdm.py\",\n      \"line_start\": 256,\n      \"line_end\": 256,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Потенциальная ошибка при формировании полной строки прогресс-бара. Если bar_length равно N_BARS, то frac_bar не добавляется, что может привести к некорректному отображению прогресса.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "tqdm/_tqdm.py",
+            "line_start": 256,
+            "line_end": 256,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Потенциальная ошибка при формировании полной строки прогресс-бара. Если bar_length равно N_BARS, то frac_bar не добавляется, что может привести к некорректному отображению прогресса.",
+            "proposed_patch": null,
+            "confidence": 0.9
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T10:52:52.228079+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+    "created_at": "2026-12-23T10:52:52.22738307Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"tqdm/_tqdm.py\",\n      \"line_start\": 256,\n      \"line_end\": 256,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Потенциальная ошибка при формировании полной строки прогресс-бара. Если bar_length равно N_BARS, то frac_bar не добавляется, что может привести к некорректному отображению прогресса.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 70927703937,
+    "load_duration": 897500,
+    "prompt_eval_count": 1069,
+    "prompt_eval_cached_count": 251,
+    "prompt_eval_duration": 34117538000,
+    "eval_count": 149,
+    "eval_duration": 36743940000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"tqdm/_tqdm.py\",\n      \"line_start\": 256,\n      \"line_end\": 256,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Потенциальная ошибка при формировании полной строки прогресс-бара. Если bar_length равно N_BARS, то frac_bar не добавляется, что может привести к некорректному отображению прогресса.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.9\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "tqdm/_tqdm.py",
+        "line_start": 256,
+        "line_end": 256,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Потенциальная ошибка при формировании полной строки прогресс-бара. Если bar_length равно N_BARS, то frac_bar не добавляется, что может привести к некорректному отображению прогресса.",
+        "proposed_patch": null,
+        "confidence": 0.9
+      }
+    ]
+  }
+}

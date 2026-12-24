@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-12",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:bugsinpy-black-12",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/black.py and +++ b/black.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: black.py\n<source>\n 855 |     token.CIRCUMFLEX: 8,\n 856 |     token.AMPER: 7,\n 857 |     token.LEFTSHIFT: 6,\n 858 |     token.RIGHTSHIFT: 6,\n 859 |     token.PLUS: 5,\n 860 |     token.MINUS: 5,\n 861 |     token.STAR: 4,\n 862 |     token.SLASH: 4,\n 863 |     token.DOUBLESLASH: 4,\n 864 |     token.PERCENT: 4,\n 865 |     token.AT: 4,\n 866 |     token.TILDE: 3,\n 867 |     token.DOUBLESTAR: 2,\n 868 | }\n 869 | DOT_PRIORITY = 1\n 870 | \n 871 | \n 872 | @dataclass\n 873 | class BracketTracker:\n 874 |     \"\"\"Keeps track of brackets on a line.\"\"\"\n 875 | \n 876 |     depth: int = 0\n 877 |     bracket_match: Dict[Tuple[Depth, NodeType], Leaf] = Factory(dict)\n 878 |     delimiters: Dict[LeafID, Priority] = Factory(dict)\n 879 |     previous: Optional[Leaf] = None\n 880 |     _for_loop_variable: int = 0\n 881 |     _lambda_arguments: int = 0\n 882 | \n 883 |     def mark(self, leaf: Leaf) -> None:\n 884 |         \"\"\"Mark `leaf` with bracket-related metadata. Keep track of delimiters.\n 885 | \n 886 |         All leaves receive an int `bracket_depth` field that stores how deep\n 887 |         within brackets a given leaf is. 0 means there are no enclosing brackets\n 888 |         that started on this line.\n 889 | \n 890 |         If a leaf is itself a closing bracket, it receives an `opening_bracket`\n 891 |         field that it forms a pair with. This is a one-directional link to\n 892 |         avoid reference cycles.\n 893 | \n 894 |         If a leaf is a delimiter (a token on which Black can split the line if\n 895 |         needed) and it's on depth 0, its `id()` is stored in the tracker's\n 896 |         `delimiters` field.\n 897 |         \"\"\"\n 898 |         if leaf.type == token.COMMENT:\n 899 |             return\n 900 | \n 901 |         self.maybe_decrement_after_for_loop_variable(leaf)\n 902 |         self.maybe_decrement_after_lambda_arguments(leaf)\n 903 |         if leaf.type in CLOSING_BRACKETS:\n 904 |             self.depth -= 1\n 905 |             opening_bracket = self.bracket_match.pop((self.depth, leaf.type))\n 906 |             leaf.opening_bracket = opening_bracket\n 907 |         leaf.bracket_depth = self.depth\n 908 |         if self.depth == 0:\n 909 |             delim = is_split_before_delimiter(leaf, self.previous)\n 910 |             if delim and self.previous is not None:\n 911 |                 self.delimiters[id(self.previous)] = delim\n 912 |             else:\n 913 |                 delim = is_split_after_delimiter(leaf, self.previous)\n 914 |                 if delim:\n 915 |                     self.delimiters[id(leaf)] = delim\n 916 |         if leaf.type in OPENING_BRACKETS:\n 917 |             self.bracket_match[self.depth, BRACKET[leaf.type]] = leaf\n 918 |             self.depth += 1\n 919 |         self.previous = leaf\n 920 |         self.maybe_increment_lambda_arguments(leaf)\n 921 |         self.maybe_increment_for_loop_variable(leaf)\n 922 | \n 923 |     def any_open_brackets(self) -> bool:\n 924 |         \"\"\"Return True if there is an yet unmatched open bracket on the line.\"\"\"\n 925 |         return bool(self.bracket_match)\n 926 | \n 927 |     def max_delimiter_priority(self, exclude: Iterable[LeafID] = ()) -> int:\n 928 |         \"\"\"Return the highest priority of a delimiter found on the line.\n 929 | \n 930 |         Values are consistent with what `is_split_*_delimiter()` return.\n 931 |         Raises ValueError on no delimiters.\n 932 |         \"\"\"\n 933 |         return max(v for k, v in self.delimiters.items() if k not in exclude)\n 934 | \n 935 |     def delimiter_count_with_priority(self, priority: int = 0) -> int:\n 936 |         \"\"\"Return the number of delimiters with the given `priority`.\n 937 | \n 938 |         If no `priority` is passed, defaults to max priority on the line.\n 939 |         \"\"\"\n 940 |         if not self.delimiters:\n 941 |             return 0\n 942 | \n 943 |         priority = priority or self.max_delimiter_priority()\n 944 |         return sum(1 for p in self.delimiters.values() if p == priority)\n 945 | \n 946 |     def maybe_increment_for_loop_variable(self, leaf: Leaf) -> bool:\n 947 |         \"\"\"In a for loop, or comprehension, the variables are often unpacks.\n 948 | \n 949 |         To avoid splitting on the comma in this situation, increase the depth of\n 950 |         tokens between `for` and `in`.\n 951 |         \"\"\"\n 952 |         if leaf.type == token.NAME and leaf.value == \"for\":\n 953 |             self.depth += 1\n 954 |             self._for_loop_variable += 1\n 955 |             return True\n 956 | \n 957 |         return False\n 958 | \n 959 |     def maybe_decrement_after_for_loop_variable(self, leaf: Leaf) -> bool:\n 960 |         \"\"\"See `maybe_increment_for_loop_variable` above for explanation.\"\"\"\n 961 |         if self._for_loop_variable and leaf.type == token.NAME and leaf.value == \"in\":\n 962 |             self.depth -= 1\n 963 |             self._for_loop_variable -= 1\n 964 |             return True\n 965 | \n 966 |         return False\n 967 | \n 968 |     def maybe_increment_lambda_arguments(self, leaf: Leaf) -> bool:\n 969 |         \"\"\"In a lambda expression, there might be more than one argument.\n 970 | \n 971 |         To avoid splitting on the comma in this situation, increase the depth of\n 972 |         tokens between `lambda` and `:`.\n 973 |         \"\"\"\n 974 |         if leaf.type == token.NAME and leaf.value == \"lambda\":\n 975 |             self.depth += 1\n 976 |             self._lambda_arguments += 1\n 977 |             return True\n 978 | \n 979 |         return False\n 980 | \n 981 |     def maybe_decrement_after_lambda_arguments(self, leaf: Leaf) -> bool:\n 982 |         \"\"\"See `maybe_increment_lambda_arguments` above for explanation.\"\"\"\n 983 |         if self._lambda_arguments and leaf.type == token.COLON:\n 984 |             self.depth -= 1\n 985 |             self._lambda_arguments -= 1\n 986 |             return True\n 987 | \n 988 |         return False\n 989 | \n 990 |     def get_open_lsqb(self) -> Optional[Leaf]:\n 991 |         \"\"\"Return the most recent opening square bracket (if any).\"\"\"\n 992 |         return self.bracket_match.get((self.depth - 1, token.RSQB))\n 993 | \n 994 | \n 995 | @dataclass\n 996 | class Line:\n 997 |     \"\"\"Holds leaves and comments. Can be printed with `str(line)`.\"\"\"\n 998 | \n 999 |     depth: int = 0\n1000 |     leaves: List[Leaf] = Factory(list)\n1001 |     comments: List[Tuple[Index, Leaf]] = Factory(list)\n1002 |     bracket_tracker: BracketTracker = Factory(BracketTracker)\n1003 |     inside_brackets: bool = False\n1004 |     should_explode: bool = False\n1005 | \n1006 |     def append(self, leaf: Leaf, preformatted: bool = False) -> None:\n1007 |         \"\"\"Add a new `leaf` to the end of the line.\n1008 | \n1009 |         Unless `preformatted` is True, the `leaf` will receive a new consistent\n1010 |         whitespace prefix and metadata applied by :class:`BracketTracker`.\n1011 |         Trailing commas are maybe removed, unpacked for loop variables are\n1012 |         demoted from being delimiters.\n1013 | \n1014 |         Inline comments are put aside.\n1015 |         \"\"\"\n1016 |         has_value = leaf.type in BRACKETS or bool(leaf.value.strip())\n</source>\n",
+  "prompt_sha256": "6dedb8c8b9bb280b91db0dcc02af3ba189fc4278e21aea7514d7d292c5826fe2",
+  "format_sha256": "1c9ba2f3088ca80df2b7396e1cd96f793ee749208dbb81db884bedd4fb9e3b9a",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T13:43:04.962186+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T13:44:22.631208129Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"black.py\",\n   \"line_start\": 992,\n   \"line_end\": 992,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `get_open_lsqb` пытается получить значение из словаря `bracket_match` по ключу `(self.depth - 1, token.RSQB)`. Однако `token.RSQB` — это закрывающая квадратная скобка, в то время как метод предназначен для поиска открывающей скобки. Кроме того, использование `self.depth - 1` может привести к отрицательному индексу, если `self.depth` равен 0, что логически некорректно для поиска открывающей скобки.\",\n   \"proposed_patch\": null,\n   \"confidence\": 1\n  }\n ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 77668535824,
+        "load_duration": 773835,
+        "prompt_eval_count": 2737,
+        "prompt_eval_cached_count": 83,
+        "prompt_eval_duration": 53564933000,
+        "eval_count": 218,
+        "eval_duration": 23857753000
+      },
+      "raw_response": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"black.py\",\n   \"line_start\": 992,\n   \"line_end\": 992,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `get_open_lsqb` пытается получить значение из словаря `bracket_match` по ключу `(self.depth - 1, token.RSQB)`. Однако `token.RSQB` — это закрывающая квадратная скобка, в то время как метод предназначен для поиска открывающей скобки. Кроме того, использование `self.depth - 1` может привести к отрицательному индексу, если `self.depth` равен 0, что логически некорректно для поиска открывающей скобки.\",\n   \"proposed_patch\": null,\n   \"confidence\": 1\n  }\n ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "black.py",
+            "line_start": 992,
+            "line_end": 992,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Метод `get_open_lsqb` пытается получить значение из словаря `bracket_match` по ключу `(self.depth - 1, token.RSQB)`. Однако `token.RSQB` — это закрывающая квадратная скобка, в то время как метод предназначен для поиска открывающей скобки. Кроме того, использование `self.depth - 1` может привести к отрицательному индексу, если `self.depth` равен 0, что логически некорректно для поиска открывающей скобки.",
+            "proposed_patch": null,
+            "confidence": 1
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T13:44:22.631871+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T13:44:22.631208129Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"black.py\",\n   \"line_start\": 992,\n   \"line_end\": 992,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `get_open_lsqb` пытается получить значение из словаря `bracket_match` по ключу `(self.depth - 1, token.RSQB)`. Однако `token.RSQB` — это закрывающая квадратная скобка, в то время как метод предназначен для поиска открывающей скобки. Кроме того, использование `self.depth - 1` может привести к отрицательному индексу, если `self.depth` равен 0, что логически некорректно для поиска открывающей скобки.\",\n   \"proposed_patch\": null,\n   \"confidence\": 1\n  }\n ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 77668535824,
+    "load_duration": 773835,
+    "prompt_eval_count": 2737,
+    "prompt_eval_cached_count": 83,
+    "prompt_eval_duration": 53564933000,
+    "eval_count": 218,
+    "eval_duration": 23857753000
+  },
+  "raw_response": "{\n \"schema_version\": \"1.0\",\n \"issues\": [\n  {\n   \"file\": \"black.py\",\n   \"line_start\": 992,\n   \"line_end\": 992,\n   \"category\": \"runtime\",\n   \"severity\": \"high\",\n   \"comment\": \"Метод `get_open_lsqb` пытается получить значение из словаря `bracket_match` по ключу `(self.depth - 1, token.RSQB)`. Однако `token.RSQB` — это закрывающая квадратная скобка, в то время как метод предназначен для поиска открывающей скобки. Кроме того, использование `self.depth - 1` может привести к отрицательному индексу, если `self.depth` равен 0, что логически некорректно для поиска открывающей скобки.\",\n   \"proposed_patch\": null,\n   \"confidence\": 1\n  }\n ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "black.py",
+        "line_start": 992,
+        "line_end": 992,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Метод `get_open_lsqb` пытается получить значение из словаря `bracket_match` по ключу `(self.depth - 1, token.RSQB)`. Однако `token.RSQB` — это закрывающая квадратная скобка, в то время как метод предназначен для поиска открывающей скобки. Кроме того, использование `self.depth - 1` может привести к отрицательному индексу, если `self.depth` равен 0, что логически некорректно для поиска открывающей скобки.",
+        "proposed_patch": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

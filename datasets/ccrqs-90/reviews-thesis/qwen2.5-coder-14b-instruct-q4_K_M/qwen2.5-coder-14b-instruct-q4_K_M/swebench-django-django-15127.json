@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15127",
+  "review_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-15127",
+  "run_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/contrib/messages/apps.py and +++ b/django/contrib/messages/apps.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/contrib/messages/apps.py\n<source>\n   1 | from django.apps import AppConfig\n   2 | from django.utils.translation import gettext_lazy as _\n   3 | \n   4 | \n   5 | class MessagesConfig(AppConfig):\n   6 |     name = 'django.contrib.messages'\n   7 |     verbose_name = _(\"Messages\")\n</source>\n",
+  "prompt_sha256": "a99e161d770cb203f1e762f2377247f397b9c6e2112145dda2283f4cbcfa7e9f",
+  "format_sha256": "2999e13e5f559c978cb36054f29089b4212d7b211c9097a2578e8a6cd2a5c648",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T12:17:38.598493+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+        "created_at": "2026-12-23T12:18:08.554592039Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/messages/apps.py\",\n      \"line_start\": 5,\n      \"line_end\": 7,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Класс MessagesConfig наследуется от AppConfig, но не переопределяет методы, которые могли бы быть полезны для конфигурации приложения. Это может привести к тому, что приложение не будет корректно настроено, если потребуется дополнительная конфигурация.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.5\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 29955517516,
+        "load_duration": 656413,
+        "prompt_eval_count": 322,
+        "prompt_eval_cached_count": 146,
+        "prompt_eval_duration": 4182937000,
+        "eval_count": 160,
+        "eval_duration": 25691194000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/messages/apps.py\",\n      \"line_start\": 5,\n      \"line_end\": 7,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Класс MessagesConfig наследуется от AppConfig, но не переопределяет методы, которые могли бы быть полезны для конфигурации приложения. Это может привести к тому, что приложение не будет корректно настроено, если потребуется дополнительная конфигурация.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.5\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/contrib/messages/apps.py",
+            "line_start": 5,
+            "line_end": 7,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Класс MessagesConfig наследуется от AppConfig, но не переопределяет методы, которые могли бы быть полезны для конфигурации приложения. Это может привести к тому, что приложение не будет корректно настроено, если потребуется дополнительная конфигурация.",
+            "proposed_patch": null,
+            "confidence": 0.5
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T12:18:08.555136+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+    "created_at": "2026-12-23T12:18:08.554592039Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/messages/apps.py\",\n      \"line_start\": 5,\n      \"line_end\": 7,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Класс MessagesConfig наследуется от AppConfig, но не переопределяет методы, которые могли бы быть полезны для конфигурации приложения. Это может привести к тому, что приложение не будет корректно настроено, если потребуется дополнительная конфигурация.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.5\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 29955517516,
+    "load_duration": 656413,
+    "prompt_eval_count": 322,
+    "prompt_eval_cached_count": 146,
+    "prompt_eval_duration": 4182937000,
+    "eval_count": 160,
+    "eval_duration": 25691194000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/contrib/messages/apps.py\",\n      \"line_start\": 5,\n      \"line_end\": 7,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Класс MessagesConfig наследуется от AppConfig, но не переопределяет методы, которые могли бы быть полезны для конфигурации приложения. Это может привести к тому, что приложение не будет корректно настроено, если потребуется дополнительная конфигурация.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.5\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/contrib/messages/apps.py",
+        "line_start": 5,
+        "line_end": 7,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Класс MessagesConfig наследуется от AppConfig, но не переопределяет методы, которые могли бы быть полезны для конфигурации приложения. Это может привести к тому, что приложение не будет корректно настроено, если потребуется дополнительная конфигурация.",
+        "proposed_patch": null,
+        "confidence": 0.5
+      }
+    ]
+  }
+}

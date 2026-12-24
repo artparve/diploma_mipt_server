@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-17029",
+  "review_id": "qwen3.5-4b-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-17029",
+  "run_id": "qwen3.5-4b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/apps/registry.py and +++ b/django/apps/registry.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/apps/registry.py\n<source>\n 365 |         \"\"\"Cancel a previous call to set_installed_apps().\"\"\"\n 366 |         self.app_configs = self.stored_app_configs.pop()\n 367 |         self.apps_ready = self.models_ready = self.ready = True\n 368 |         self.clear_cache()\n 369 | \n 370 |     def clear_cache(self):\n 371 |         \"\"\"\n 372 |         Clear all internal caches, for methods that alter the app registry.\n 373 | \n 374 |         This is mostly used in tests.\n 375 |         \"\"\"\n 376 |         # Call expire cache on each model. This will purge\n 377 |         # the relation tree and the fields cache.\n 378 |         self.get_models.cache_clear()\n 379 |         if self.ready:\n 380 |             # Circumvent self.get_models() to prevent that the cache is refilled.\n 381 |             # This particularly prevents that an empty value is cached while cloning.\n 382 |             for app_config in self.app_configs.values():\n 383 |                 for model in app_config.get_models(include_auto_created=True):\n 384 |                     model._meta._expire_cache()\n 385 | \n 386 |     def lazy_model_operation(self, function, *model_keys):\n 387 |         \"\"\"\n</source>\n",
+  "prompt_sha256": "cc7910e50ceae2ed84f33da85571a6aa5ca065e5581f2a6890d0276ba8350902",
+  "format_sha256": "3f1033d28fbe8b5985c5612aee01baf7ac6c88a8d178d909cfe3e1d279ad4431",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T13:16:24.616288+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen3.5:4b-q4_K_M",
+        "created_at": "2026-12-23T13:16:39.068489589Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/apps/registry.py\",\n      \"line_start\": 365,\n      \"line_end\": 368,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Метод `cancel_set_installed_apps()` устанавливает флаги `self.apps_ready`, `self.models_ready` и `self.ready` в `True` без проверки того, что они были ранее установлены в `False`. Если этот метод вызывается повторно или если состояние флага не было корректно сброшено ранее, логика отмены может работать неправильно, так как флаги могут оставаться истинными даже после неудачной попытки отмены.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 14451583281,
+        "load_duration": 620700,
+        "prompt_eval_count": 565,
+        "prompt_eval_cached_count": 99,
+        "prompt_eval_duration": 3266675000,
+        "eval_count": 199,
+        "eval_duration": 11146890000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/apps/registry.py\",\n      \"line_start\": 365,\n      \"line_end\": 368,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Метод `cancel_set_installed_apps()` устанавливает флаги `self.apps_ready`, `self.models_ready` и `self.ready` в `True` без проверки того, что они были ранее установлены в `False`. Если этот метод вызывается повторно или если состояние флага не было корректно сброшено ранее, логика отмены может работать неправильно, так как флаги могут оставаться истинными даже после неудачной попытки отмены.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/apps/registry.py",
+            "line_start": 365,
+            "line_end": 368,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "Метод `cancel_set_installed_apps()` устанавливает флаги `self.apps_ready`, `self.models_ready` и `self.ready` в `True` без проверки того, что они были ранее установлены в `False`. Если этот метод вызывается повторно или если состояние флага не было корректно сброшено ранее, логика отмены может работать неправильно, так как флаги могут оставаться истинными даже после неудачной попытки отмены.",
+            "proposed_patch": null,
+            "confidence": 0.85
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T13:16:39.069030+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "created_at": "2026-12-23T13:16:39.068489589Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/apps/registry.py\",\n      \"line_start\": 365,\n      \"line_end\": 368,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Метод `cancel_set_installed_apps()` устанавливает флаги `self.apps_ready`, `self.models_ready` и `self.ready` в `True` без проверки того, что они были ранее установлены в `False`. Если этот метод вызывается повторно или если состояние флага не было корректно сброшено ранее, логика отмены может работать неправильно, так как флаги могут оставаться истинными даже после неудачной попытки отмены.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 14451583281,
+    "load_duration": 620700,
+    "prompt_eval_count": 565,
+    "prompt_eval_cached_count": 99,
+    "prompt_eval_duration": 3266675000,
+    "eval_count": 199,
+    "eval_duration": 11146890000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"django/apps/registry.py\",\n      \"line_start\": 365,\n      \"line_end\": 368,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"Метод `cancel_set_installed_apps()` устанавливает флаги `self.apps_ready`, `self.models_ready` и `self.ready` в `True` без проверки того, что они были ранее установлены в `False`. Если этот метод вызывается повторно или если состояние флага не было корректно сброшено ранее, логика отмены может работать неправильно, так как флаги могут оставаться истинными даже после неудачной попытки отмены.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.85\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/apps/registry.py",
+        "line_start": 365,
+        "line_end": 368,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "Метод `cancel_set_installed_apps()` устанавливает флаги `self.apps_ready`, `self.models_ready` и `self.ready` в `True` без проверки того, что они были ранее установлены в `False`. Если этот метод вызывается повторно или если состояние флага не было корректно сброшено ранее, логика отмены может работать неправильно, так как флаги могут оставаться истинными даже после неудачной попытки отмены.",
+        "proposed_patch": null,
+        "confidence": 0.85
+      }
+    ]
+  }
+}

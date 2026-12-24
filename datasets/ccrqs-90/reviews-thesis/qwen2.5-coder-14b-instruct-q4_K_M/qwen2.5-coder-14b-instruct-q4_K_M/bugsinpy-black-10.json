@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-10",
+  "review_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema:bugsinpy-black-10",
+  "run_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/blib2to3/pgen2/driver.py and +++ b/blib2to3/pgen2/driver.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: blib2to3/pgen2/driver.py\n<source>\n 117 |     def _partially_consume_prefix(self, prefix, column):\n 118 |         lines = []\n 119 |         current_line = \"\"\n 120 |         current_column = 0\n 121 |         wait_for_nl = False\n 122 |         for char in prefix:\n 123 |             current_line += char\n 124 |             if wait_for_nl:\n 125 |                 if char == '\\n':\n 126 |                     if current_line.strip() and current_column < column:\n 127 |                         res = ''.join(lines)\n 128 |                         return res, prefix[len(res):]\n 129 | \n 130 |                     lines.append(current_line)\n 131 |                     current_line = \"\"\n 132 |                     current_column = 0\n 133 |                     wait_for_nl = False\n 134 |             elif char == ' ':\n 135 |                 current_column += 1\n 136 |             elif char == '\\t':\n 137 |                 current_column += 4\n 138 |             elif char == '\\n':\n 139 |                 # unexpected empty line\n 140 |                 current_column = 0\n 141 |             else:\n 142 |                 # indent is finished\n 143 |                 wait_for_nl = True\n 144 |         return ''.join(lines), current_line\n</source>\n",
+  "prompt_sha256": "3c3a8bdab48db27f6c096d9648f0d06f899f2bf2cd9559aced59780e1f5758d5",
+  "format_sha256": "3124321ac5cfe2b08a8e3db0315f9543d67b22ebf48969e0f367c03adf90cae2",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T10:56:42.067020+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+        "created_at": "2026-12-23T10:57:51.292849234Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/driver.py\",\n      \"line_start\": 139,\n      \"line_end\": 140,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"При обработке неожиданной пустой строки (строка 139) текущий столбец сбрасывается в 0, но это может привести к некорректному определению отступов в последующих строках, если в коде используются табуляции и пробелы. Это может привести к ошибкам в синтаксическом анализе, особенно если в коде есть смешанные отступы.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 69225032586,
+        "load_duration": 894491,
+        "prompt_eval_count": 598,
+        "prompt_eval_cached_count": 144,
+        "prompt_eval_duration": 18786045000,
+        "eval_count": 203,
+        "eval_duration": 50151993000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/driver.py\",\n      \"line_start\": 139,\n      \"line_end\": 140,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"При обработке неожиданной пустой строки (строка 139) текущий столбец сбрасывается в 0, но это может привести к некорректному определению отступов в последующих строках, если в коде используются табуляции и пробелы. Это может привести к ошибкам в синтаксическом анализе, особенно если в коде есть смешанные отступы.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "blib2to3/pgen2/driver.py",
+            "line_start": 139,
+            "line_end": 140,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "При обработке неожиданной пустой строки (строка 139) текущий столбец сбрасывается в 0, но это может привести к некорректному определению отступов в последующих строках, если в коде используются табуляции и пробелы. Это может привести к ошибкам в синтаксическом анализе, особенно если в коде есть смешанные отступы.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T10:57:51.297517+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+    "created_at": "2026-12-23T10:57:51.292849234Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/driver.py\",\n      \"line_start\": 139,\n      \"line_end\": 140,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"При обработке неожиданной пустой строки (строка 139) текущий столбец сбрасывается в 0, но это может привести к некорректному определению отступов в последующих строках, если в коде используются табуляции и пробелы. Это может привести к ошибкам в синтаксическом анализе, особенно если в коде есть смешанные отступы.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 69225032586,
+    "load_duration": 894491,
+    "prompt_eval_count": 598,
+    "prompt_eval_cached_count": 144,
+    "prompt_eval_duration": 18786045000,
+    "eval_count": 203,
+    "eval_duration": 50151993000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"blib2to3/pgen2/driver.py\",\n      \"line_start\": 139,\n      \"line_end\": 140,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"При обработке неожиданной пустой строки (строка 139) текущий столбец сбрасывается в 0, но это может привести к некорректному определению отступов в последующих строках, если в коде используются табуляции и пробелы. Это может привести к ошибкам в синтаксическом анализе, особенно если в коде есть смешанные отступы.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "blib2to3/pgen2/driver.py",
+        "line_start": 139,
+        "line_end": 140,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "При обработке неожиданной пустой строки (строка 139) текущий столбец сбрасывается в 0, но это может привести к некорректному определению отступов в последующих строках, если в коде используются табуляции и пробелы. Это может привести к ошибкам в синтаксическом анализе, особенно если в коде есть смешанные отступы.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

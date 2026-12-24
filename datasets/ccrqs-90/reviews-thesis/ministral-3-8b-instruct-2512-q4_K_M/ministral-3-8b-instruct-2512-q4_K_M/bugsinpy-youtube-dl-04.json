@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-youtube-dl-04",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:bugsinpy-youtube-dl-04",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/youtube_dl/jsinterp.py and +++ b/youtube_dl/jsinterp.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: youtube-dl\nFile: youtube_dl/jsinterp.py\n<source>\n 176 |         m = re.match(\n 177 |             r'(?P<in>%s)\\[(?P<idx>.+)\\]$' % _NAME_RE, expr)\n 178 |         if m:\n 179 |             val = local_vars[m.group('in')]\n 180 |             idx = self.interpret_expression(\n 181 |                 m.group('idx'), local_vars, allow_recursion - 1)\n 182 |             return val[idx]\n 183 | \n 184 |         for op, opfunc in _OPERATORS:\n 185 |             m = re.match(r'(?P<x>.+?)%s(?P<y>.+)' % re.escape(op), expr)\n 186 |             if not m:\n 187 |                 continue\n 188 |             x, abort = self.interpret_statement(\n 189 |                 m.group('x'), local_vars, allow_recursion - 1)\n 190 |             if abort:\n 191 |                 raise ExtractorError(\n 192 |                     'Premature left-side return of %s in %r' % (op, expr))\n 193 |             y, abort = self.interpret_statement(\n 194 |                 m.group('y'), local_vars, allow_recursion - 1)\n 195 |             if abort:\n 196 |                 raise ExtractorError(\n 197 |                     'Premature right-side return of %s in %r' % (op, expr))\n 198 |             return opfunc(x, y)\n 199 | \n 200 |         m = re.match(\n 201 |             r'^(?P<func>%s)\\((?P<args>[a-zA-Z0-9_$,]+)\\)$' % _NAME_RE, expr)\n 202 |         if m:\n 203 |             fname = m.group('func')\n 204 |             argvals = tuple([\n 205 |                 int(v) if v.isdigit() else local_vars[v]\n 206 |                 for v in m.group('args').split(',')])\n 207 |             if fname not in self._functions:\n 208 |                 self._functions[fname] = self.extract_function(fname)\n 209 |             return self._functions[fname](argvals)\n 210 | \n 211 |         raise ExtractorError('Unsupported JS expression %r' % expr)\n 212 | \n 213 |     def extract_object(self, objname):\n 214 |         obj = {}\n 215 |         obj_m = re.search(\n 216 |             (r'(?:var\\s+)?%s\\s*=\\s*\\{' % re.escape(objname)) +\n 217 |             r'\\s*(?P<fields>([a-zA-Z$0-9]+\\s*:\\s*function\\(.*?\\)\\s*\\{.*?\\}(?:,\\s*)?)*)' +\n 218 |             r'\\}\\s*;',\n 219 |             self.code)\n 220 |         fields = obj_m.group('fields')\n 221 |         # Currently, it only supports function definitions\n 222 |         fields_m = re.finditer(\n 223 |             r'(?P<key>[a-zA-Z$0-9]+)\\s*:\\s*function'\n 224 |             r'\\((?P<args>[a-z,]+)\\){(?P<code>[^}]+)}',\n 225 |             fields)\n 226 |         for f in fields_m:\n 227 |             argnames = f.group('args').split(',')\n 228 |             obj[f.group('key')] = self.build_function(argnames, f.group('code'))\n 229 | \n 230 |         return obj\n 231 | \n 232 |     def extract_function(self, funcname):\n 233 |         func_m = re.search(\n 234 |             r'''(?x)\n 235 |                 (?:function\\s+%s|[{;,]\\s*%s\\s*=\\s*function|var\\s+%s\\s*=\\s*function)\\s*\n 236 |                 \\((?P<args>[^)]*)\\)\\s*\n 237 |                 \\{(?P<code>[^}]+)\\}''' % (\n</source>\n",
+  "prompt_sha256": "9d16477b93b77de1278d2030542ce81de3f8e1a18cecf8a985e2f766846b8a90",
+  "format_sha256": "56ee02e8ecd3e1192d9c6d516e383d1a90c03d19a9b1d967b812289e7a7f07f1",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:15:22.697289+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:16:03.073878546Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"youtube_dl/jsinterp.py\",\n            \"line_start\": 204,\n            \"line_end\": 206,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В строке 205–206 при обработке аргументов функции в `extract_function` не учитывается случай, когда аргумент является переменной из `local_vars` (а не только числом или именем переменной). Это может привести к ошибке, если передаваемый аргумент — это переменная, а не литерал или имя переменной из `local_vars`. Например, если аргумент функции — это выражение типа `var1 + 2`, то код не сможет его корректно интерпретировать, так как пытается привести строку к `int` или искать в `local_vars` без предварительной интерпретации выражения.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 40375991869,
+        "load_duration": 602772,
+        "prompt_eval_count": 1821,
+        "prompt_eval_cached_count": 675,
+        "prompt_eval_duration": 14561657000,
+        "eval_count": 246,
+        "eval_duration": 25647013000
+      },
+      "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"youtube_dl/jsinterp.py\",\n            \"line_start\": 204,\n            \"line_end\": 206,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В строке 205–206 при обработке аргументов функции в `extract_function` не учитывается случай, когда аргумент является переменной из `local_vars` (а не только числом или именем переменной). Это может привести к ошибке, если передаваемый аргумент — это переменная, а не литерал или имя переменной из `local_vars`. Например, если аргумент функции — это выражение типа `var1 + 2`, то код не сможет его корректно интерпретировать, так как пытается привести строку к `int` или искать в `local_vars` без предварительной интерпретации выражения.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "youtube_dl/jsinterp.py",
+            "line_start": 204,
+            "line_end": 206,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В строке 205–206 при обработке аргументов функции в `extract_function` не учитывается случай, когда аргумент является переменной из `local_vars` (а не только числом или именем переменной). Это может привести к ошибке, если передаваемый аргумент — это переменная, а не литерал или имя переменной из `local_vars`. Например, если аргумент функции — это выражение типа `var1 + 2`, то код не сможет его корректно интерпретировать, так как пытается привести строку к `int` или искать в `local_vars` без предварительной интерпретации выражения.",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:16:03.074356+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:16:03.073878546Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"youtube_dl/jsinterp.py\",\n            \"line_start\": 204,\n            \"line_end\": 206,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В строке 205–206 при обработке аргументов функции в `extract_function` не учитывается случай, когда аргумент является переменной из `local_vars` (а не только числом или именем переменной). Это может привести к ошибке, если передаваемый аргумент — это переменная, а не литерал или имя переменной из `local_vars`. Например, если аргумент функции — это выражение типа `var1 + 2`, то код не сможет его корректно интерпретировать, так как пытается привести строку к `int` или искать в `local_vars` без предварительной интерпретации выражения.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 40375991869,
+    "load_duration": 602772,
+    "prompt_eval_count": 1821,
+    "prompt_eval_cached_count": 675,
+    "prompt_eval_duration": 14561657000,
+    "eval_count": 246,
+    "eval_duration": 25647013000
+  },
+  "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"youtube_dl/jsinterp.py\",\n            \"line_start\": 204,\n            \"line_end\": 206,\n            \"category\": \"runtime\",\n            \"severity\": \"high\",\n            \"comment\": \"В строке 205–206 при обработке аргументов функции в `extract_function` не учитывается случай, когда аргумент является переменной из `local_vars` (а не только числом или именем переменной). Это может привести к ошибке, если передаваемый аргумент — это переменная, а не литерал или имя переменной из `local_vars`. Например, если аргумент функции — это выражение типа `var1 + 2`, то код не сможет его корректно интерпретировать, так как пытается привести строку к `int` или искать в `local_vars` без предварительной интерпретации выражения.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.95\n        }\n    ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "youtube_dl/jsinterp.py",
+        "line_start": 204,
+        "line_end": 206,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В строке 205–206 при обработке аргументов функции в `extract_function` не учитывается случай, когда аргумент является переменной из `local_vars` (а не только числом или именем переменной). Это может привести к ошибке, если передаваемый аргумент — это переменная, а не литерал или имя переменной из `local_vars`. Например, если аргумент функции — это выражение типа `var1 + 2`, то код не сможет его корректно интерпретировать, так как пытается привести строку к `int` или искать в `local_vars` без предварительной интерпретации выражения.",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

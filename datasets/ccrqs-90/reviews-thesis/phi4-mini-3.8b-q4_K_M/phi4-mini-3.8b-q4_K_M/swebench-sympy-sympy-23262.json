@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-sympy-sympy-23262",
+  "review_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema:swebench-sympy-sympy-23262",
+  "run_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/sympy/utilities/lambdify.py and +++ b/sympy/utilities/lambdify.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: sympy\nFile: sympy/utilities/lambdify.py\n<source>\n 948 | def _recursive_to_string(doprint, arg):\n 949 |     \"\"\"Functions in lambdify accept both SymPy types and non-SymPy types such as python\n 950 |     lists and tuples. This method ensures that we only call the doprint method of the\n 951 |     printer with SymPy types (so that the printer safely can use SymPy-methods).\"\"\"\n 952 |     from sympy.matrices.common import MatrixOperations\n 953 |     from sympy.core.basic import Basic\n 954 | \n 955 |     if isinstance(arg, (Basic, MatrixOperations)):\n 956 |         return doprint(arg)\n 957 |     elif iterable(arg):\n 958 |         if isinstance(arg, list):\n 959 |             left, right = \"[]\"\n 960 |         elif isinstance(arg, tuple):\n 961 |             left, right = \"()\"\n 962 |         else:\n 963 |             raise NotImplementedError(\"unhandled type: %s, %s\" % (type(arg), arg))\n 964 |         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\n 965 |     elif isinstance(arg, str):\n 966 |         return arg\n 967 |     else:\n 968 |         return doprint(arg)\n 969 | \n 970 | \n 971 | def lambdastr(args, expr, printer=None, dummify=None):\n 972 |     \"\"\"\n 973 |     Returns a string that can be evaluated to a lambda function.\n</source>\n",
+  "prompt_sha256": "9a467f1998c0574a4d08221c497a4dc5b88edbfdac2db0d1606cd270effa58e1",
+  "format_sha256": "245dbcb76430b435cb627b380a43f63850dfb9d16045847446633a1f3f04b3e2",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T18:53:01.861483+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "phi4-mini:3.8b-q4_K_M",
+        "created_at": "2026-12-23T18:53:41.564983657Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"sympy/utilities/lambdify.py\",\n            \"line_start\": 948,\n            \"line_end\": 969,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Метод _recursive_to_string не обрабатывает все возможные типы, которые могут быть переданы в функцию lambdastr. Это может привести к ошибкам или неопределенному поведению, если аргумент passed не является Basic, MatrixOperations, list, tuple или str.\",\n            \"proposed_patch\": \"diff --strip=2 --no-common-format --create-file - 'a'\\n# a/sympy/utilities/lambdify.py\\n948,959,970\\n# b/sympy/utilities/lambdify.py\\n948,959,970\\n0001\\n# hunk\\n011000\\n#   _recursive_to_string(doprint, arg)\\n# - def _recursive_to_string(doprint, arg):\\n#     if isinstance(arg, (Basic, MatrixOperations):\\n#         return doprint(arg)\\n#     elif iterable(arg):\\n#         if isinstance(arg, list):\\n#             left, right = \\\"[]\\\"\\n#         elif isinstance(arg, tuple):\\n#             left, right = \\\"()\\\"\\n#         else:\\n#             raise NotImplementedError(\\\"unhandled type: %s, %s\\\" % (type(arg), arg))\\n#         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\\n# - def lambdastr(args, expr, printer=None, dummify=None):\\n#     if isinstance(arg, (Basic, MatrixOperations, list, tuple, str)):\\n#         return _recursive_to_string(doprint, arg)\\n#     else:\\n#         raise TypeError(\\\"unhandled type: %s\\\")\\n#     return doprint(arg)\\n#\",\n            \"confidence\": 0.8\n        }\n    ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 39702830330,
+        "load_duration": 705247,
+        "prompt_eval_count": 568,
+        "prompt_eval_cached_count": 124,
+        "prompt_eval_duration": 13693359000,
+        "eval_count": 455,
+        "eval_duration": 25948985000
+      },
+      "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"sympy/utilities/lambdify.py\",\n            \"line_start\": 948,\n            \"line_end\": 969,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Метод _recursive_to_string не обрабатывает все возможные типы, которые могут быть переданы в функцию lambdastr. Это может привести к ошибкам или неопределенному поведению, если аргумент passed не является Basic, MatrixOperations, list, tuple или str.\",\n            \"proposed_patch\": \"diff --strip=2 --no-common-format --create-file - 'a'\\n# a/sympy/utilities/lambdify.py\\n948,959,970\\n# b/sympy/utilities/lambdify.py\\n948,959,970\\n0001\\n# hunk\\n011000\\n#   _recursive_to_string(doprint, arg)\\n# - def _recursive_to_string(doprint, arg):\\n#     if isinstance(arg, (Basic, MatrixOperations):\\n#         return doprint(arg)\\n#     elif iterable(arg):\\n#         if isinstance(arg, list):\\n#             left, right = \\\"[]\\\"\\n#         elif isinstance(arg, tuple):\\n#             left, right = \\\"()\\\"\\n#         else:\\n#             raise NotImplementedError(\\\"unhandled type: %s, %s\\\" % (type(arg), arg))\\n#         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\\n# - def lambdastr(args, expr, printer=None, dummify=None):\\n#     if isinstance(arg, (Basic, MatrixOperations, list, tuple, str)):\\n#         return _recursive_to_string(doprint, arg)\\n#     else:\\n#         raise TypeError(\\\"unhandled type: %s\\\")\\n#     return doprint(arg)\\n#\",\n            \"confidence\": 0.8\n        }\n    ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "sympy/utilities/lambdify.py",
+            "line_start": 948,
+            "line_end": 969,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Метод _recursive_to_string не обрабатывает все возможные типы, которые могут быть переданы в функцию lambdastr. Это может привести к ошибкам или неопределенному поведению, если аргумент passed не является Basic, MatrixOperations, list, tuple или str.",
+            "proposed_patch": "diff --strip=2 --no-common-format --create-file - 'a'\n# a/sympy/utilities/lambdify.py\n948,959,970\n# b/sympy/utilities/lambdify.py\n948,959,970\n0001\n# hunk\n011000\n#   _recursive_to_string(doprint, arg)\n# - def _recursive_to_string(doprint, arg):\n#     if isinstance(arg, (Basic, MatrixOperations):\n#         return doprint(arg)\n#     elif iterable(arg):\n#         if isinstance(arg, list):\n#             left, right = \"[]\"\n#         elif isinstance(arg, tuple):\n#             left, right = \"()\"\n#         else:\n#             raise NotImplementedError(\"unhandled type: %s, %s\" % (type(arg), arg))\n#         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\n# - def lambdastr(args, expr, printer=None, dummify=None):\n#     if isinstance(arg, (Basic, MatrixOperations, list, tuple, str)):\n#         return _recursive_to_string(doprint, arg)\n#     else:\n#         raise TypeError(\"unhandled type: %s\")\n#     return doprint(arg)\n#",
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T18:53:41.565588+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "phi4-mini:3.8b-q4_K_M",
+    "created_at": "2026-12-23T18:53:41.564983657Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"sympy/utilities/lambdify.py\",\n            \"line_start\": 948,\n            \"line_end\": 969,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Метод _recursive_to_string не обрабатывает все возможные типы, которые могут быть переданы в функцию lambdastr. Это может привести к ошибкам или неопределенному поведению, если аргумент passed не является Basic, MatrixOperations, list, tuple или str.\",\n            \"proposed_patch\": \"diff --strip=2 --no-common-format --create-file - 'a'\\n# a/sympy/utilities/lambdify.py\\n948,959,970\\n# b/sympy/utilities/lambdify.py\\n948,959,970\\n0001\\n# hunk\\n011000\\n#   _recursive_to_string(doprint, arg)\\n# - def _recursive_to_string(doprint, arg):\\n#     if isinstance(arg, (Basic, MatrixOperations):\\n#         return doprint(arg)\\n#     elif iterable(arg):\\n#         if isinstance(arg, list):\\n#             left, right = \\\"[]\\\"\\n#         elif isinstance(arg, tuple):\\n#             left, right = \\\"()\\\"\\n#         else:\\n#             raise NotImplementedError(\\\"unhandled type: %s, %s\\\" % (type(arg), arg))\\n#         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\\n# - def lambdastr(args, expr, printer=None, dummify=None):\\n#     if isinstance(arg, (Basic, MatrixOperations, list, tuple, str)):\\n#         return _recursive_to_string(doprint, arg)\\n#     else:\\n#         raise TypeError(\\\"unhandled type: %s\\\")\\n#     return doprint(arg)\\n#\",\n            \"confidence\": 0.8\n        }\n    ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 39702830330,
+    "load_duration": 705247,
+    "prompt_eval_count": 568,
+    "prompt_eval_cached_count": 124,
+    "prompt_eval_duration": 13693359000,
+    "eval_count": 455,
+    "eval_duration": 25948985000
+  },
+  "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"sympy/utilities/lambdify.py\",\n            \"line_start\": 948,\n            \"line_end\": 969,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Метод _recursive_to_string не обрабатывает все возможные типы, которые могут быть переданы в функцию lambdastr. Это может привести к ошибкам или неопределенному поведению, если аргумент passed не является Basic, MatrixOperations, list, tuple или str.\",\n            \"proposed_patch\": \"diff --strip=2 --no-common-format --create-file - 'a'\\n# a/sympy/utilities/lambdify.py\\n948,959,970\\n# b/sympy/utilities/lambdify.py\\n948,959,970\\n0001\\n# hunk\\n011000\\n#   _recursive_to_string(doprint, arg)\\n# - def _recursive_to_string(doprint, arg):\\n#     if isinstance(arg, (Basic, MatrixOperations):\\n#         return doprint(arg)\\n#     elif iterable(arg):\\n#         if isinstance(arg, list):\\n#             left, right = \\\"[]\\\"\\n#         elif isinstance(arg, tuple):\\n#             left, right = \\\"()\\\"\\n#         else:\\n#             raise NotImplementedError(\\\"unhandled type: %s, %s\\\" % (type(arg), arg))\\n#         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\\n# - def lambdastr(args, expr, printer=None, dummify=None):\\n#     if isinstance(arg, (Basic, MatrixOperations, list, tuple, str)):\\n#         return _recursive_to_string(doprint, arg)\\n#     else:\\n#         raise TypeError(\\\"unhandled type: %s\\\")\\n#     return doprint(arg)\\n#\",\n            \"confidence\": 0.8\n        }\n    ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "sympy/utilities/lambdify.py",
+        "line_start": 948,
+        "line_end": 969,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Метод _recursive_to_string не обрабатывает все возможные типы, которые могут быть переданы в функцию lambdastr. Это может привести к ошибкам или неопределенному поведению, если аргумент passed не является Basic, MatrixOperations, list, tuple или str.",
+        "proposed_patch": "diff --strip=2 --no-common-format --create-file - 'a'\n# a/sympy/utilities/lambdify.py\n948,959,970\n# b/sympy/utilities/lambdify.py\n948,959,970\n0001\n# hunk\n011000\n#   _recursive_to_string(doprint, arg)\n# - def _recursive_to_string(doprint, arg):\n#     if isinstance(arg, (Basic, MatrixOperations):\n#         return doprint(arg)\n#     elif iterable(arg):\n#         if isinstance(arg, list):\n#             left, right = \"[]\"\n#         elif isinstance(arg, tuple):\n#             left, right = \"()\"\n#         else:\n#             raise NotImplementedError(\"unhandled type: %s, %s\" % (type(arg), arg))\n#         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\n# - def lambdastr(args, expr, printer=None, dummify=None):\n#     if isinstance(arg, (Basic, MatrixOperations, list, tuple, str)):\n#         return _recursive_to_string(doprint, arg)\n#     else:\n#         raise TypeError(\"unhandled type: %s\")\n#     return doprint(arg)\n#",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

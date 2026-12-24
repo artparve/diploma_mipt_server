@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-youtube-dl-05",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:bugsinpy-youtube-dl-05",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/youtube_dl/utils.py and +++ b/youtube_dl/utils.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: youtube-dl\nFile: youtube_dl/utils.py\n<source>\n1098 | def unified_timestamp(date_str, day_first=True):\n1099 |     if date_str is None:\n1100 |         return None\n1101 | \n1102 |     date_str = date_str.replace(',', ' ')\n1103 | \n1104 |     pm_delta = datetime.timedelta(hours=12 if re.search(r'(?i)PM', date_str) else 0)\n1105 |     timezone, date_str = extract_timezone(date_str)\n1106 | \n1107 |     # Remove AM/PM + timezone\n1108 |     date_str = re.sub(r'(?i)\\s*(?:AM|PM)(?:\\s+[A-Z]+)?', '', date_str)\n1109 | \n1110 |     for expression in date_formats(day_first):\n1111 |         try:\n1112 |             dt = datetime.datetime.strptime(date_str, expression) - timezone + pm_delta\n1113 |             return calendar.timegm(dt.timetuple())\n1114 |         except ValueError:\n1115 |             pass\n1116 |     timetuple = email.utils.parsedate_tz(date_str)\n1117 |     if timetuple:\n1118 |         return calendar.timegm(timetuple.timetuple())\n1119 | \n1120 | \n1121 | def determine_ext(url, default_ext='unknown_video'):\n</source>\n",
+  "prompt_sha256": "34d7d3c47d00bc9e2cc5003d79fb810540433685dd25190f3a93e4c56ed76f11",
+  "format_sha256": "b54486b6f3b3570b17f11a860db3d0a858c83b5ac1faeb028ad74084b14c3104",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:16:55.205295+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:17:22.223900804Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"youtube_dl/utils.py\",\n\t\t\t\"line_start\": 1102,\n\t\t\t\"line_end\": 1102,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 1102 происходит некорректная замена запятой на пробел в строке даты, что может привести к неверному разбору даты, если в строке присутствуют другие символы, например, запятая в составе времени (например, '12:30,00 PM'). Это может вызвать ошибку при последующем разборе даты с помощью `strptime`, так как формат может не совпадать с ожидаемым.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 27018078910,
+        "load_duration": 798110,
+        "prompt_eval_count": 1125,
+        "prompt_eval_cached_count": 671,
+        "prompt_eval_duration": 5701133000,
+        "eval_count": 217,
+        "eval_duration": 21309336000
+      },
+      "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"youtube_dl/utils.py\",\n\t\t\t\"line_start\": 1102,\n\t\t\t\"line_end\": 1102,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 1102 происходит некорректная замена запятой на пробел в строке даты, что может привести к неверному разбору даты, если в строке присутствуют другие символы, например, запятая в составе времени (например, '12:30,00 PM'). Это может вызвать ошибку при последующем разборе даты с помощью `strptime`, так как формат может не совпадать с ожидаемым.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "youtube_dl/utils.py",
+            "line_start": 1102,
+            "line_end": 1102,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В строке 1102 происходит некорректная замена запятой на пробел в строке даты, что может привести к неверному разбору даты, если в строке присутствуют другие символы, например, запятая в составе времени (например, '12:30,00 PM'). Это может вызвать ошибку при последующем разборе даты с помощью `strptime`, так как формат может не совпадать с ожидаемым.",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:17:22.224384+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:17:22.223900804Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"youtube_dl/utils.py\",\n\t\t\t\"line_start\": 1102,\n\t\t\t\"line_end\": 1102,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 1102 происходит некорректная замена запятой на пробел в строке даты, что может привести к неверному разбору даты, если в строке присутствуют другие символы, например, запятая в составе времени (например, '12:30,00 PM'). Это может вызвать ошибку при последующем разборе даты с помощью `strptime`, так как формат может не совпадать с ожидаемым.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 27018078910,
+    "load_duration": 798110,
+    "prompt_eval_count": 1125,
+    "prompt_eval_cached_count": 671,
+    "prompt_eval_duration": 5701133000,
+    "eval_count": 217,
+    "eval_duration": 21309336000
+  },
+  "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"youtube_dl/utils.py\",\n\t\t\t\"line_start\": 1102,\n\t\t\t\"line_end\": 1102,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 1102 происходит некорректная замена запятой на пробел в строке даты, что может привести к неверному разбору даты, если в строке присутствуют другие символы, например, запятая в составе времени (например, '12:30,00 PM'). Это может вызвать ошибку при последующем разборе даты с помощью `strptime`, так как формат может не совпадать с ожидаемым.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "youtube_dl/utils.py",
+        "line_start": 1102,
+        "line_end": 1102,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В строке 1102 происходит некорректная замена запятой на пробел в строке даты, что может привести к неверному разбору даты, если в строке присутствуют другие символы, например, запятая в составе времени (например, '12:30,00 PM'). Это может вызвать ошибку при последующем разборе даты с помощью `strptime`, так как формат может не совпадать с ожидаемым.",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

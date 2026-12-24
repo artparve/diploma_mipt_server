@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-14999",
+  "review_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-14999",
+  "run_id": "phi4-mini-3.8b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/db/migrations/operations/models.py and +++ b/django/db/migrations/operations/models.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/db/migrations/operations/models.py\n<source>\n 312 |             [],\n 313 |             kwargs\n 314 |         )\n 315 | \n 316 |     def state_forwards(self, app_label, state):\n 317 |         state.rename_model(app_label, self.old_name, self.new_name)\n 318 | \n 319 |     def database_forwards(self, app_label, schema_editor, from_state, to_state):\n 320 |         new_model = to_state.apps.get_model(app_label, self.new_name)\n 321 |         if self.allow_migrate_model(schema_editor.connection.alias, new_model):\n 322 |             old_model = from_state.apps.get_model(app_label, self.old_name)\n 323 |             # Move the main table\n 324 |             schema_editor.alter_db_table(\n 325 |                 new_model,\n 326 |                 old_model._meta.db_table,\n 327 |                 new_model._meta.db_table,\n 328 |             )\n 329 |             # Alter the fields pointing to us\n 330 |             for related_object in old_model._meta.related_objects:\n 331 |                 if related_object.related_model == old_model:\n 332 |                     model = new_model\n 333 |                     related_key = (app_label, self.new_name_lower)\n 334 |                 else:\n 335 |                     model = related_object.related_model\n 336 |                     related_key = (\n 337 |                         related_object.related_model._meta.app_label,\n 338 |                         related_object.related_model._meta.model_name,\n 339 |                     )\n 340 |                 to_field = to_state.apps.get_model(\n 341 |                     *related_key\n 342 |                 )._meta.get_field(related_object.field.name)\n 343 |                 schema_editor.alter_field(\n 344 |                     model,\n 345 |                     related_object.field,\n 346 |                     to_field,\n 347 |                 )\n 348 |             # Rename M2M fields whose name is based on this model's name.\n 349 |             fields = zip(old_model._meta.local_many_to_many, new_model._meta.local_many_to_many)\n 350 |             for (old_field, new_field) in fields:\n 351 |                 # Skip self-referential fields as these are renamed above.\n 352 |                 if new_field.model == new_field.related_model or not new_field.remote_field.through._meta.auto_created:\n 353 |                     continue\n 354 |                 # Rename the M2M table that's based on this model's name.\n 355 |                 old_m2m_model = old_field.remote_field.through\n 356 |                 new_m2m_model = new_field.remote_field.through\n 357 |                 schema_editor.alter_db_table(\n 358 |                     new_m2m_model,\n 359 |                     old_m2m_model._meta.db_table,\n 360 |                     new_m2m_model._meta.db_table,\n 361 |                 )\n 362 |                 # Rename the column in the M2M table that's based on this\n 363 |                 # model's name.\n 364 |                 schema_editor.alter_field(\n 365 |                     new_m2m_model,\n 366 |                     old_m2m_model._meta.get_field(old_model._meta.model_name),\n 367 |                     new_m2m_model._meta.get_field(new_model._meta.model_name),\n 368 |                 )\n</source>\n",
+  "prompt_sha256": "d3eb8f33551e6acfc909d210ba8e56e8963196e51f3d744e6fd449ca94d651bb",
+  "format_sha256": "396bcda8eaf22c1c6fb838f2c1061f7668377e03261d43ee0e488d46442811bd",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T18:48:56.407809+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "phi4-mini:3.8b-q4_K_M",
+        "created_at": "2026-12-23T18:49:13.608868768Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/migrations/operations/models.py\",\n            \"line_start\": 312,\n            \"line_end\": 368,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Ошибка в цикле: self-referential many-to-many (M2M) fields are skipped, но их таблицы должны быть переименованы.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.8\n        }\n    ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 17200285129,
+        "load_duration": 822190,
+        "prompt_eval_count": 930,
+        "prompt_eval_cached_count": 234,
+        "prompt_eval_duration": 7642970000,
+        "eval_count": 121,
+        "eval_duration": 9492833000
+      },
+      "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/migrations/operations/models.py\",\n            \"line_start\": 312,\n            \"line_end\": 368,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Ошибка в цикле: self-referential many-to-many (M2M) fields are skipped, но их таблицы должны быть переименованы.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.8\n        }\n    ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/db/migrations/operations/models.py",
+            "line_start": 312,
+            "line_end": 368,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Ошибка в цикле: self-referential many-to-many (M2M) fields are skipped, но их таблицы должны быть переименованы.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T18:49:13.609574+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "phi4-mini:3.8b-q4_K_M",
+    "created_at": "2026-12-23T18:49:13.608868768Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/migrations/operations/models.py\",\n            \"line_start\": 312,\n            \"line_end\": 368,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Ошибка в цикле: self-referential many-to-many (M2M) fields are skipped, но их таблицы должны быть переименованы.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.8\n        }\n    ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 17200285129,
+    "load_duration": 822190,
+    "prompt_eval_count": 930,
+    "prompt_eval_cached_count": 234,
+    "prompt_eval_duration": 7642970000,
+    "eval_count": 121,
+    "eval_duration": 9492833000
+  },
+  "raw_response": "{\n    \"schema_version\": \"1.0\",\n    \"issues\": [\n        {\n            \"file\": \"django/db/migrations/operations/models.py\",\n            \"line_start\": 312,\n            \"line_end\": 368,\n            \"category\": \"functional\",\n            \"severity\": \"medium\",\n            \"comment\": \"Ошибка в цикле: self-referential many-to-many (M2M) fields are skipped, но их таблицы должны быть переименованы.\",\n            \"proposed_patch\": null,\n            \"confidence\": 0.8\n        }\n    ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/db/migrations/operations/models.py",
+        "line_start": 312,
+        "line_end": 368,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Ошибка в цикле: self-referential many-to-many (M2M) fields are skipped, но их таблицы должны быть переименованы.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

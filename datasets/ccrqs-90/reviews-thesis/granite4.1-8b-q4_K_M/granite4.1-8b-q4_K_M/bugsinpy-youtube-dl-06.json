@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-youtube-dl-06",
+  "review_id": "granite4.1-8b-q4_K_M-d7cffc595eae-json_schema:bugsinpy-youtube-dl-06",
+  "run_id": "granite4.1-8b-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/youtube_dl/utils.py and +++ b/youtube_dl/utils.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: youtube-dl\nFile: youtube_dl/utils.py\n<source>\n1954 |         actual_value = dct.get(m.group('key'))\n1955 |         return op(actual_value)\n1956 | \n1957 |     raise ValueError('Invalid filter part %r' % filter_part)\n1958 | \n1959 | \n1960 | def match_str(filter_str, dct):\n1961 |     \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n1962 | \n1963 |     return all(\n1964 |         _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n1965 | \n1966 | \n1967 | def match_filter_func(filter_str):\n1968 |     def _match_func(info_dict):\n1969 |         if match_str(filter_str, info_dict):\n1970 |             return None\n1971 |         else:\n1972 |             video_title = info_dict.get('title', info_dict.get('id', 'video'))\n1973 |             return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n1974 |     return _match_func\n1975 | \n1976 | \n1977 | def parse_dfxp_time_expr(time_expr):\n1978 |     if not time_expr:\n1979 |         return 0.0\n1980 | \n1981 |     mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n1982 |     if mobj:\n1983 |         return float(mobj.group('time_offset'))\n1984 | \n1985 |     mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:\\.\\d+)?)$', time_expr)\n1986 |     if mobj:\n1987 |         return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3))\n1988 | \n1989 | \n1990 | def srt_subtitles_timecode(seconds):\n1991 |     return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n1992 | \n1993 | \n1994 | def dfxp2srt(dfxp_data):\n1995 |     _x = functools.partial(xpath_with_ns, ns_map={\n1996 |         'ttml': 'http://www.w3.org/ns/ttml',\n1997 |         'ttaf1': 'http://www.w3.org/2006/10/ttaf1',\n1998 |     })\n1999 | \n2000 |     def parse_node(node):\n2001 |         str_or_empty = functools.partial(str_or_none, default='')\n2002 | \n2003 |         out = str_or_empty(node.text)\n2004 | \n2005 |         for child in node:\n2006 |             if child.tag in (_x('ttml:br'), _x('ttaf1:br'), 'br'):\n2007 |                 out += '\\n' + str_or_empty(child.tail)\n2008 |             elif child.tag in (_x('ttml:span'), _x('ttaf1:span'), 'span'):\n2009 |                 out += str_or_empty(parse_node(child))\n2010 |             else:\n2011 |                 out += str_or_empty(xml.etree.ElementTree.tostring(child))\n2012 | \n2013 |         return out\n2014 | \n2015 |     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n2016 |     out = []\n2017 |     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall(_x('.//ttaf1:p')) or dfxp.findall('.//p')\n2018 | \n2019 |     if not paras:\n2020 |         raise ValueError('Invalid dfxp/TTML subtitle')\n2021 | \n2022 |     for para, index in zip(paras, itertools.count(1)):\n2023 |         begin_time = parse_dfxp_time_expr(para.attrib['begin'])\n2024 |         end_time = parse_dfxp_time_expr(para.attrib.get('end'))\n2025 |         if not end_time:\n2026 |             end_time = begin_time + parse_dfxp_time_expr(para.attrib['dur'])\n2027 |         out.append('%d\\n%s --> %s\\n%s\\n\\n' % (\n2028 |             index,\n2029 |             srt_subtitles_timecode(begin_time),\n2030 |             srt_subtitles_timecode(end_time),\n2031 |             parse_node(para)))\n2032 | \n2033 |     return ''.join(out)\n2034 | \n2035 | \n2036 | def cli_option(params, command_option, param):\n2037 |     param = params.get(param)\n2038 |     return [command_option, param] if param is not None else []\n2039 | \n2040 | \n2041 | def cli_bool_option(params, command_option, param, true_value='true', false_value='false', separator=None):\n2042 |     param = params.get(param)\n2043 |     assert isinstance(param, bool)\n2044 |     if separator:\n2045 |         return [command_option + separator + (true_value if param else false_value)]\n2046 |     return [command_option, true_value if param else false_value]\n2047 | \n2048 | \n2049 | def cli_valueless_option(params, command_option, param, expected_value=True):\n2050 |     param = params.get(param)\n2051 |     return [command_option] if param == expected_value else []\n2052 | \n2053 | \n2054 | def cli_configuration_args(params, param, default=[]):\n2055 |     ex_args = params.get(param)\n2056 |     if ex_args is None:\n2057 |         return default\n</source>\n",
+  "prompt_sha256": "d6895328bba7acfd6b3a78631e343b631d6eee0848a50f6ca197d0d78e110385",
+  "format_sha256": "fa78343908d3da82d5c0307ae60e5f15496e3bf8fc33dc0414befeebb8de9832",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T15:42:19.261801+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "granite4.1:8b-q4_K_M",
+        "created_at": "2026-12-23T15:43:00.819866083Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1960,\n      \"line_end\": 1964,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ функции `match_str` строка `filter_str.split('&')` может вызвать исключение `AttributeError`, если `filter_str` не является строкой. Это происходит при попытке вызвать метод `split` у не-строкового объекта. Консекуция - программа завершится с исключением, что приведет к непредвиденному завершению работы скрипта. Уверенность: 0.95\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.95\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 41557548093,
+        "load_duration": 675821,
+        "prompt_eval_count": 1490,
+        "prompt_eval_cached_count": 123,
+        "prompt_eval_duration": 18236820000,
+        "eval_count": 217,
+        "eval_duration": 23279093000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1960,\n      \"line_end\": 1964,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ функции `match_str` строка `filter_str.split('&')` может вызвать исключение `AttributeError`, если `filter_str` не является строкой. Это происходит при попытке вызвать метод `split` у не-строкового объекта. Консекуция - программа завершится с исключением, что приведет к непредвиденному завершению работы скрипта. Уверенность: 0.95\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.95\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "youtube_dl/utils.py",
+            "line_start": 1960,
+            "line_end": 1964,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "ru\nВ функции `match_str` строка `filter_str.split('&')` может вызвать исключение `AttributeError`, если `filter_str` не является строкой. Это происходит при попытке вызвать метод `split` у не-строкового объекта. Консекуция - программа завершится с исключением, что приведет к непредвиденному завершению работы скрипта. Уверенность: 0.95",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T15:43:00.820281+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "granite4.1:8b-q4_K_M",
+    "created_at": "2026-12-23T15:43:00.819866083Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1960,\n      \"line_end\": 1964,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ функции `match_str` строка `filter_str.split('&')` может вызвать исключение `AttributeError`, если `filter_str` не является строкой. Это происходит при попытке вызвать метод `split` у не-строкового объекта. Консекуция - программа завершится с исключением, что приведет к непредвиденному завершению работы скрипта. Уверенность: 0.95\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.95\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 41557548093,
+    "load_duration": 675821,
+    "prompt_eval_count": 1490,
+    "prompt_eval_cached_count": 123,
+    "prompt_eval_duration": 18236820000,
+    "eval_count": 217,
+    "eval_duration": 23279093000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1960,\n      \"line_end\": 1964,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"ru\\nВ функции `match_str` строка `filter_str.split('&')` может вызвать исключение `AttributeError`, если `filter_str` не является строкой. Это происходит при попытке вызвать метод `split` у не-строкового объекта. Консекуция - программа завершится с исключением, что приведет к непредвиденному завершению работы скрипта. Уверенность: 0.95\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.95\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "youtube_dl/utils.py",
+        "line_start": 1960,
+        "line_end": 1964,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "ru\nВ функции `match_str` строка `filter_str.split('&')` может вызвать исключение `AttributeError`, если `filter_str` не является строкой. Это происходит при попытке вызвать метод `split` у не-строкового объекта. Консекуция - программа завершится с исключением, что приведет к непредвиденному завершению работы скрипта. Уверенность: 0.95",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

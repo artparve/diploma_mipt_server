@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-django-django-15037",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:swebench-django-django-15037",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/django/core/management/commands/inspectdb.py and +++ b/django/core/management/commands/inspectdb.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: django\nFile: django/core/management/commands/inspectdb.py\n<source>\n 108 | \n 109 |                     used_column_names.append(att_name)\n 110 |                     column_to_field_name[column_name] = att_name\n 111 | \n 112 |                     # Add primary_key and unique, if necessary.\n 113 |                     if column_name == primary_key_column:\n 114 |                         extra_params['primary_key'] = True\n 115 |                     elif column_name in unique_columns:\n 116 |                         extra_params['unique'] = True\n 117 | \n 118 |                     if is_relation:\n 119 |                         if extra_params.pop('unique', False) or extra_params.get('primary_key'):\n 120 |                             rel_type = 'OneToOneField'\n 121 |                         else:\n 122 |                             rel_type = 'ForeignKey'\n 123 |                         rel_to = (\n 124 |                             \"self\" if relations[column_name][1] == table_name\n 125 |                             else table2model(relations[column_name][1])\n 126 |                         )\n 127 |                         if rel_to in known_models:\n 128 |                             field_type = '%s(%s' % (rel_type, rel_to)\n 129 |                         else:\n 130 |                             field_type = \"%s('%s'\" % (rel_type, rel_to)\n 131 |                     else:\n 132 |                         # Calling `get_field_type` to get the field type string and any\n 133 |                         # additional parameters and notes.\n 134 |                         field_type, field_params, field_notes = self.get_field_type(connection, table_name, row)\n 135 |                         extra_params.update(field_params)\n 136 |                         comment_notes.extend(field_notes)\n</source>\n",
+  "prompt_sha256": "6858ce6f57bfd7d218cb9ecc27b89214f0bc7b5488531c2f5dc2275f5443f633",
+  "format_sha256": "c61d7b6c3bcb410f03eb55f6c1fe2b1d65bbbe8841a40c12942ced899d79ecd7",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:40:34.191083+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:41:17.051189002Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"django/core/management/commands/inspectdb.py\",\n\t\t\t\"line_start\": 119,\n\t\t\t\"line_end\": 120,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 119 происходит некорректное удаление ключа 'unique' из `extra_params` с использованием метода `pop()`, который возвращает удалённое значение. Затем в строке 120 это значение используется для проверки `if extra_params.pop('unique', False) or extra_params.get('primary_key')`, что может привести к логической ошибке. Если `extra_params.pop('unique', False)` вернёт `True` (по умолчанию), то условие всегда будет истинным, даже если ключ 'unique' изначально не был установлен в `True`. Это может привести к неправильному определению типа отношения как `OneToOneField`, когда на самом деле это не так. Например, если `extra_params` изначально не содержал ключа 'unique', то `pop()` вернёт `False` (по умолчанию), но если ключ был установлен в `False`, то `pop()` вернёт `False` и условие всё равно может сработать некорректно. Конфиденциальность: 0.95.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 42859582855,
+        "load_duration": 543979,
+        "prompt_eval_count": 1212,
+        "prompt_eval_cached_count": 673,
+        "prompt_eval_duration": 6941161000,
+        "eval_count": 357,
+        "eval_duration": 35911185000
+      },
+      "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"django/core/management/commands/inspectdb.py\",\n\t\t\t\"line_start\": 119,\n\t\t\t\"line_end\": 120,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 119 происходит некорректное удаление ключа 'unique' из `extra_params` с использованием метода `pop()`, который возвращает удалённое значение. Затем в строке 120 это значение используется для проверки `if extra_params.pop('unique', False) or extra_params.get('primary_key')`, что может привести к логической ошибке. Если `extra_params.pop('unique', False)` вернёт `True` (по умолчанию), то условие всегда будет истинным, даже если ключ 'unique' изначально не был установлен в `True`. Это может привести к неправильному определению типа отношения как `OneToOneField`, когда на самом деле это не так. Например, если `extra_params` изначально не содержал ключа 'unique', то `pop()` вернёт `False` (по умолчанию), но если ключ был установлен в `False`, то `pop()` вернёт `False` и условие всё равно может сработать некорректно. Конфиденциальность: 0.95.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "django/core/management/commands/inspectdb.py",
+            "line_start": 119,
+            "line_end": 120,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В строке 119 происходит некорректное удаление ключа 'unique' из `extra_params` с использованием метода `pop()`, который возвращает удалённое значение. Затем в строке 120 это значение используется для проверки `if extra_params.pop('unique', False) or extra_params.get('primary_key')`, что может привести к логической ошибке. Если `extra_params.pop('unique', False)` вернёт `True` (по умолчанию), то условие всегда будет истинным, даже если ключ 'unique' изначально не был установлен в `True`. Это может привести к неправильному определению типа отношения как `OneToOneField`, когда на самом деле это не так. Например, если `extra_params` изначально не содержал ключа 'unique', то `pop()` вернёт `False` (по умолчанию), но если ключ был установлен в `False`, то `pop()` вернёт `False` и условие всё равно может сработать некорректно. Конфиденциальность: 0.95.",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:41:17.051674+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:41:17.051189002Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"django/core/management/commands/inspectdb.py\",\n\t\t\t\"line_start\": 119,\n\t\t\t\"line_end\": 120,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 119 происходит некорректное удаление ключа 'unique' из `extra_params` с использованием метода `pop()`, который возвращает удалённое значение. Затем в строке 120 это значение используется для проверки `if extra_params.pop('unique', False) or extra_params.get('primary_key')`, что может привести к логической ошибке. Если `extra_params.pop('unique', False)` вернёт `True` (по умолчанию), то условие всегда будет истинным, даже если ключ 'unique' изначально не был установлен в `True`. Это может привести к неправильному определению типа отношения как `OneToOneField`, когда на самом деле это не так. Например, если `extra_params` изначально не содержал ключа 'unique', то `pop()` вернёт `False` (по умолчанию), но если ключ был установлен в `False`, то `pop()` вернёт `False` и условие всё равно может сработать некорректно. Конфиденциальность: 0.95.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 42859582855,
+    "load_duration": 543979,
+    "prompt_eval_count": 1212,
+    "prompt_eval_cached_count": 673,
+    "prompt_eval_duration": 6941161000,
+    "eval_count": 357,
+    "eval_duration": 35911185000
+  },
+  "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"django/core/management/commands/inspectdb.py\",\n\t\t\t\"line_start\": 119,\n\t\t\t\"line_end\": 120,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 119 происходит некорректное удаление ключа 'unique' из `extra_params` с использованием метода `pop()`, который возвращает удалённое значение. Затем в строке 120 это значение используется для проверки `if extra_params.pop('unique', False) or extra_params.get('primary_key')`, что может привести к логической ошибке. Если `extra_params.pop('unique', False)` вернёт `True` (по умолчанию), то условие всегда будет истинным, даже если ключ 'unique' изначально не был установлен в `True`. Это может привести к неправильному определению типа отношения как `OneToOneField`, когда на самом деле это не так. Например, если `extra_params` изначально не содержал ключа 'unique', то `pop()` вернёт `False` (по умолчанию), но если ключ был установлен в `False`, то `pop()` вернёт `False` и условие всё равно может сработать некорректно. Конфиденциальность: 0.95.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "django/core/management/commands/inspectdb.py",
+        "line_start": 119,
+        "line_end": 120,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В строке 119 происходит некорректное удаление ключа 'unique' из `extra_params` с использованием метода `pop()`, который возвращает удалённое значение. Затем в строке 120 это значение используется для проверки `if extra_params.pop('unique', False) or extra_params.get('primary_key')`, что может привести к логической ошибке. Если `extra_params.pop('unique', False)` вернёт `True` (по умолчанию), то условие всегда будет истинным, даже если ключ 'unique' изначально не был установлен в `True`. Это может привести к неправильному определению типа отношения как `OneToOneField`, когда на самом деле это не так. Например, если `extra_params` изначально не содержал ключа 'unique', то `pop()` вернёт `False` (по умолчанию), но если ключ был установлен в `False`, то `pop()` вернёт `False` и условие всё равно может сработать некорректно. Конфиденциальность: 0.95.",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

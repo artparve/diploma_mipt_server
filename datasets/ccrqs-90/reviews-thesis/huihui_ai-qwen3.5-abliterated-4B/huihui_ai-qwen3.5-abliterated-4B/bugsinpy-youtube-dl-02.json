@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-youtube-dl-02",
+  "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-02",
+  "run_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/youtube_dl/extractor/common.py and +++ b/youtube_dl/extractor/common.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: youtube-dl\nFile: youtube_dl/extractor/common.py\n<source>\n1985 |                             segment_duration = float_or_none(\n1986 |                                 representation_ms_info['segment_duration'],\n1987 |                                 representation_ms_info['timescale']) if 'segment_duration' in representation_ms_info else None\n1988 |                             for segment_url in representation_ms_info['segment_urls']:\n1989 |                                 fragment = {\n1990 |                                     location_key(segment_url): segment_url,\n1991 |                                 }\n1992 |                                 if segment_duration:\n1993 |                                     fragment['duration'] = segment_duration\n1994 |                                 fragments.append(fragment)\n1995 |                             representation_ms_info['fragments'] = fragments\n1996 |                         # NB: MPD manifest may contain direct URLs to unfragmented media.\n1997 |                         # No fragments key is present in this case.\n1998 |                         if 'fragments' in representation_ms_info:\n1999 |                             f.update({\n2000 |                                 'fragment_base_url': base_url,\n2001 |                                 'fragments': [],\n2002 |                                 'protocol': 'http_dash_segments',\n2003 |                             })\n2004 |                             if 'initialization_url' in representation_ms_info:\n2005 |                                 initialization_url = representation_ms_info['initialization_url']\n2006 |                                 if not f.get('url'):\n2007 |                                     f['url'] = initialization_url\n2008 |                                 f['fragments'].append({location_key(initialization_url): initialization_url})\n2009 |                             f['fragments'].extend(representation_ms_info['fragments'])\n2010 |                         try:\n2011 |                             existing_format = next(\n2012 |                                 fo for fo in formats\n2013 |                                 if fo['format_id'] == representation_id)\n2014 |                         except StopIteration:\n2015 |                             full_info = formats_dict.get(representation_id, {}).copy()\n2016 |                             full_info.update(f)\n2017 |                             formats.append(full_info)\n2018 |                         else:\n2019 |                             existing_format.update(f)\n2020 |                     else:\n2021 |                         self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)\n2022 |         return formats\n2023 | \n2024 |     def _extract_ism_formats(self, ism_url, video_id, ism_id=None, note=None, errnote=None, fatal=True):\n2025 |         res = self._download_webpage_handle(\n2026 |             ism_url, video_id,\n2027 |             note=note or 'Downloading ISM manifest',\n2028 |             errnote=errnote or 'Failed to download ISM manifest',\n2029 |             fatal=fatal)\n2030 |         if res is False:\n2031 |             return []\n2032 |         ism, urlh = res\n2033 | \n2034 |         return self._parse_ism_formats(\n2035 |             compat_etree_fromstring(ism.encode('utf-8')), urlh.geturl(), ism_id)\n2036 | \n2037 |     def _parse_ism_formats(self, ism_doc, ism_url, ism_id=None):\n2038 |         \"\"\"\n2039 |         Parse formats from ISM manifest.\n2040 |         References:\n2041 |          1. [MS-SSTR]: Smooth Streaming Protocol,\n2042 |             https://msdn.microsoft.com/en-us/library/ff469518.aspx\n2043 |         \"\"\"\n2044 |         if ism_doc.get('IsLive') == 'TRUE' or ism_doc.find('Protection') is not None:\n2045 |             return []\n2046 | \n2047 |         duration = int(ism_doc.attrib['Duration'])\n2048 |         timescale = int_or_none(ism_doc.get('TimeScale')) or 10000000\n2049 | \n2050 |         formats = []\n</source>\n",
+  "prompt_sha256": "edc088414f9aa0ac855a14fe268abf8cbd6f683105666893877b083dfbef1ad6",
+  "format_sha256": "bbf52687f374ede7aaa49ae16425a606ef6fcba0ea43804ee19d5e7f6afec804",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T21:35:59.719870+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "huihui_ai/qwen3.5-abliterated:4B",
+        "created_at": "2026-12-23T21:36:54.121854964Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/extractor/common.py\",\n      \"line_start\": 1985,\n      \"line_end\": 1987,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 1987 используется переменная representation_ms_info, которая может не быть определена, если в manifest нет соответствующего сегмента. Это приводит к ошибке NameError при выполнении кода.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 54401317167,
+        "load_duration": 683705,
+        "prompt_eval_count": 1234,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration": 45801082000,
+        "eval_count": 153,
+        "eval_duration": 8562968999
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/extractor/common.py\",\n      \"line_start\": 1985,\n      \"line_end\": 1987,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 1987 используется переменная representation_ms_info, которая может не быть определена, если в manifest нет соответствующего сегмента. Это приводит к ошибке NameError при выполнении кода.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "youtube_dl/extractor/common.py",
+            "line_start": 1985,
+            "line_end": 1987,
+            "category": "runtime",
+            "severity": "medium",
+            "comment": "В строке 1987 используется переменная representation_ms_info, которая может не быть определена, если в manifest нет соответствующего сегмента. Это приводит к ошибке NameError при выполнении кода.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T21:36:54.122389+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "huihui_ai/qwen3.5-abliterated:4B",
+    "created_at": "2026-12-23T21:36:54.121854964Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/extractor/common.py\",\n      \"line_start\": 1985,\n      \"line_end\": 1987,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 1987 используется переменная representation_ms_info, которая может не быть определена, если в manifest нет соответствующего сегмента. Это приводит к ошибке NameError при выполнении кода.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 54401317167,
+    "load_duration": 683705,
+    "prompt_eval_count": 1234,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 45801082000,
+    "eval_count": 153,
+    "eval_duration": 8562968999
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/extractor/common.py\",\n      \"line_start\": 1985,\n      \"line_end\": 1987,\n      \"category\": \"runtime\",\n      \"severity\": \"medium\",\n      \"comment\": \"В строке 1987 используется переменная representation_ms_info, которая может не быть определена, если в manifest нет соответствующего сегмента. Это приводит к ошибке NameError при выполнении кода.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "youtube_dl/extractor/common.py",
+        "line_start": 1985,
+        "line_end": 1987,
+        "category": "runtime",
+        "severity": "medium",
+        "comment": "В строке 1987 используется переменная representation_ms_info, которая может не быть определена, если в manifest нет соответствующего сегмента. Это приводит к ошибке NameError при выполнении кода.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-08",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:bugsinpy-black-08",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/black.py and +++ b/black.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: black.py\n<source>\n2393 | def bracket_split_build_line(\n2394 |     leaves: List[Leaf], original: Line, opening_bracket: Leaf, *, is_body: bool = False\n2395 | ) -> Line:\n2396 |     \"\"\"Return a new line with given `leaves` and respective comments from `original`.\n2397 | \n2398 |     If `is_body` is True, the result line is one-indented inside brackets and as such\n2399 |     has its first leaf's prefix normalized and a trailing comma added when expected.\n2400 |     \"\"\"\n2401 |     result = Line(depth=original.depth)\n2402 |     if is_body:\n2403 |         result.inside_brackets = True\n2404 |         result.depth += 1\n2405 |         if leaves:\n2406 |             # Since body is a new indent level, remove spurious leading whitespace.\n2407 |             normalize_prefix(leaves[0], inside_brackets=True)\n2408 |             # Ensure a trailing comma when expected.\n2409 |             if original.is_import:\n2410 |                 if leaves[-1].type != token.COMMA:\n2411 |                     leaves.append(Leaf(token.COMMA, \",\"))\n2412 |     # Populate the line\n2413 |     for leaf in leaves:\n2414 |         result.append(leaf, preformatted=True)\n2415 |         for comment_after in original.comments_after(leaf):\n2416 |             result.append(comment_after, preformatted=True)\n2417 |     if is_body:\n2418 |         result.should_explode = should_explode(result, opening_bracket)\n2419 |     return result\n</source>\n",
+  "prompt_sha256": "574e7a5cde431b0ee10c8b9061d2a0efc67821d6efda88ae6ee85b22eb955f6b",
+  "format_sha256": "49a885aae642b54cfec7f8c1e9e9d53d1006c405c19ac38112eb630fc3794d7a",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:11:50.812639+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:12:21.515951679Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"black.py\",\n\t\t\t\"line_start\": 2409,\n\t\t\t\"line_end\": 2412,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В этом коде есть логическая ошибка при добавлении запятой в теле импорта. Проверка `original.is_import` выполняется только для случая, когда `is_body=True`, но добавление запятой должно происходить только в том случае, если это действительно необходимо (например, если это не последний элемент в списке импортов). Однако более критично то, что добавление запятой происходит без проверки, является ли текущий элемент последним в списке импортов. Это может привести к добавлению лишней запятой в конце списка импортов, что нарушает форматирование кода по PEP 8.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 30702725325,
+        "load_duration": 570301,
+        "prompt_eval_count": 1187,
+        "prompt_eval_cached_count": 671,
+        "prompt_eval_duration": 6487248000,
+        "eval_count": 245,
+        "eval_duration": 24207863000
+      },
+      "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"black.py\",\n\t\t\t\"line_start\": 2409,\n\t\t\t\"line_end\": 2412,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В этом коде есть логическая ошибка при добавлении запятой в теле импорта. Проверка `original.is_import` выполняется только для случая, когда `is_body=True`, но добавление запятой должно происходить только в том случае, если это действительно необходимо (например, если это не последний элемент в списке импортов). Однако более критично то, что добавление запятой происходит без проверки, является ли текущий элемент последним в списке импортов. Это может привести к добавлению лишней запятой в конце списка импортов, что нарушает форматирование кода по PEP 8.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "black.py",
+            "line_start": 2409,
+            "line_end": 2412,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В этом коде есть логическая ошибка при добавлении запятой в теле импорта. Проверка `original.is_import` выполняется только для случая, когда `is_body=True`, но добавление запятой должно происходить только в том случае, если это действительно необходимо (например, если это не последний элемент в списке импортов). Однако более критично то, что добавление запятой происходит без проверки, является ли текущий элемент последним в списке импортов. Это может привести к добавлению лишней запятой в конце списка импортов, что нарушает форматирование кода по PEP 8.",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:12:21.516424+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:12:21.515951679Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"black.py\",\n\t\t\t\"line_start\": 2409,\n\t\t\t\"line_end\": 2412,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В этом коде есть логическая ошибка при добавлении запятой в теле импорта. Проверка `original.is_import` выполняется только для случая, когда `is_body=True`, но добавление запятой должно происходить только в том случае, если это действительно необходимо (например, если это не последний элемент в списке импортов). Однако более критично то, что добавление запятой происходит без проверки, является ли текущий элемент последним в списке импортов. Это может привести к добавлению лишней запятой в конце списка импортов, что нарушает форматирование кода по PEP 8.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 30702725325,
+    "load_duration": 570301,
+    "prompt_eval_count": 1187,
+    "prompt_eval_cached_count": 671,
+    "prompt_eval_duration": 6487248000,
+    "eval_count": 245,
+    "eval_duration": 24207863000
+  },
+  "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"black.py\",\n\t\t\t\"line_start\": 2409,\n\t\t\t\"line_end\": 2412,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В этом коде есть логическая ошибка при добавлении запятой в теле импорта. Проверка `original.is_import` выполняется только для случая, когда `is_body=True`, но добавление запятой должно происходить только в том случае, если это действительно необходимо (например, если это не последний элемент в списке импортов). Однако более критично то, что добавление запятой происходит без проверки, является ли текущий элемент последним в списке импортов. Это может привести к добавлению лишней запятой в конце списка импортов, что нарушает форматирование кода по PEP 8.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "black.py",
+        "line_start": 2409,
+        "line_end": 2412,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В этом коде есть логическая ошибка при добавлении запятой в теле импорта. Проверка `original.is_import` выполняется только для случая, когда `is_body=True`, но добавление запятой должно происходить только в том случае, если это действительно необходимо (например, если это не последний элемент в списке импортов). Однако более критично то, что добавление запятой происходит без проверки, является ли текущий элемент последним в списке импортов. Это может привести к добавлению лишней запятой в конце списка импортов, что нарушает форматирование кода по PEP 8.",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

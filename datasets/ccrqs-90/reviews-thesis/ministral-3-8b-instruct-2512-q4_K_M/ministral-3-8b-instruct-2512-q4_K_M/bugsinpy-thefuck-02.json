@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-thefuck-02",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:bugsinpy-thefuck-02",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/thefuck/utils.py and +++ b/thefuck/utils.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: thefuck\nFile: thefuck/utils.py\n<source>\n 108 | def get_all_executables():\n 109 |     from thefuck.shells import shell\n 110 | \n 111 |     def _safe(fn, fallback):\n 112 |         try:\n 113 |             return fn()\n 114 |         except OSError:\n 115 |             return fallback\n 116 | \n 117 |     tf_alias = get_alias()\n 118 |     tf_entry_points = ['thefuck', 'fuck']\n 119 | \n 120 |     bins = [exe.name.decode('utf8') if six.PY2 else exe.name\n 121 |             for path in os.environ.get('PATH', '').split(':')\n 122 |             for exe in _safe(lambda: list(Path(path).iterdir()), [])\n 123 |             if not _safe(exe.is_dir, True)\n 124 |             and exe.name not in tf_entry_points]\n 125 |     aliases = [alias.decode('utf8') if six.PY2 else alias\n 126 |                for alias in shell.get_aliases() if alias != tf_alias]\n 127 | \n 128 |     return bins + aliases\n</source>\n",
+  "prompt_sha256": "b0cb5d5e1bf5fe8ae01960dd8b0fe2da2e396a15f1f87312329323e268926af7",
+  "format_sha256": "e6932d52679dde75aa38f92b92538dc9965c76123fdccb93a760144abf399bf7",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:10:13.526345+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:10:45.454896595Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/utils.py\",\n\t\t\t\"line_start\": 120,\n\t\t\t\"line_end\": 124,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 120–124 используется некорректное декодирование имён файлов в случае Python 2 (six.PY2), что может привести к ошибке, если имя файла не является корректной UTF-8 строкой. Также в строке 123 используется `exe` как переменная, которая может быть неопределённой, если `_safe(lambda: list(Path(path).iterdir()), [])` вернёт пустой список, но цикл продолжается из-за неправильной логики фильтрации. Это может вызвать `AttributeError` при попытке доступа к `exe.name`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 31927962026,
+        "load_duration": 571344,
+        "prompt_eval_count": 1074,
+        "prompt_eval_cached_count": 671,
+        "prompt_eval_duration": 7679505000,
+        "eval_count": 247,
+        "eval_duration": 24146281000
+      },
+      "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/utils.py\",\n\t\t\t\"line_start\": 120,\n\t\t\t\"line_end\": 124,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 120–124 используется некорректное декодирование имён файлов в случае Python 2 (six.PY2), что может привести к ошибке, если имя файла не является корректной UTF-8 строкой. Также в строке 123 используется `exe` как переменная, которая может быть неопределённой, если `_safe(lambda: list(Path(path).iterdir()), [])` вернёт пустой список, но цикл продолжается из-за неправильной логики фильтрации. Это может вызвать `AttributeError` при попытке доступа к `exe.name`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "thefuck/utils.py",
+            "line_start": 120,
+            "line_end": 124,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В строке 120–124 используется некорректное декодирование имён файлов в случае Python 2 (six.PY2), что может привести к ошибке, если имя файла не является корректной UTF-8 строкой. Также в строке 123 используется `exe` как переменная, которая может быть неопределённой, если `_safe(lambda: list(Path(path).iterdir()), [])` вернёт пустой список, но цикл продолжается из-за неправильной логики фильтрации. Это может вызвать `AttributeError` при попытке доступа к `exe.name`.",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:10:45.455375+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:10:45.454896595Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/utils.py\",\n\t\t\t\"line_start\": 120,\n\t\t\t\"line_end\": 124,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 120–124 используется некорректное декодирование имён файлов в случае Python 2 (six.PY2), что может привести к ошибке, если имя файла не является корректной UTF-8 строкой. Также в строке 123 используется `exe` как переменная, которая может быть неопределённой, если `_safe(lambda: list(Path(path).iterdir()), [])` вернёт пустой список, но цикл продолжается из-за неправильной логики фильтрации. Это может вызвать `AttributeError` при попытке доступа к `exe.name`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 31927962026,
+    "load_duration": 571344,
+    "prompt_eval_count": 1074,
+    "prompt_eval_cached_count": 671,
+    "prompt_eval_duration": 7679505000,
+    "eval_count": 247,
+    "eval_duration": 24146281000
+  },
+  "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"thefuck/utils.py\",\n\t\t\t\"line_start\": 120,\n\t\t\t\"line_end\": 124,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В строке 120–124 используется некорректное декодирование имён файлов в случае Python 2 (six.PY2), что может привести к ошибке, если имя файла не является корректной UTF-8 строкой. Также в строке 123 используется `exe` как переменная, которая может быть неопределённой, если `_safe(lambda: list(Path(path).iterdir()), [])` вернёт пустой список, но цикл продолжается из-за неправильной логики фильтрации. Это может вызвать `AttributeError` при попытке доступа к `exe.name`.\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "thefuck/utils.py",
+        "line_start": 120,
+        "line_end": 124,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В строке 120–124 используется некорректное декодирование имён файлов в случае Python 2 (six.PY2), что может привести к ошибке, если имя файла не является корректной UTF-8 строкой. Также в строке 123 используется `exe` как переменная, которая может быть неопределённой, если `_safe(lambda: list(Path(path).iterdir()), [])` вернёт пустой список, но цикл продолжается из-за неправильной логики фильтрации. Это может вызвать `AttributeError` при попытке доступа к `exe.name`.",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-tqdm-03",
+  "review_id": "gemma4-e4b-it-q4_K_M-d7cffc595eae-json_schema:bugsinpy-tqdm-03",
+  "run_id": "gemma4-e4b-it-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/tqdm/_tqdm.py and +++ b/tqdm/_tqdm.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: tqdm\nFile: tqdm/_tqdm.py\n<source>\n 947 |         # NB: Avoid race conditions by setting start_t at the very end of init\n 948 |         self.start_t = self.last_print_t\n 949 | \n 950 |     def __len__(self):\n 951 |         return self.total if self.iterable is None else \\\n 952 |             (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n 953 |              else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n 954 |              else getattr(self, \"total\", None))\n</source>\n",
+  "prompt_sha256": "0c38f8fb6737c2115022f3bee8e45ca00e2290294e204d7a228f7a5c83e1fb51",
+  "format_sha256": "db0d5a05aa33f0ac87032a4c42a8dda83735afe2ae470a196e0bea491604ed50",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T19:26:42.028791+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:e4b-it-q4_K_M",
+        "created_at": "2026-12-23T19:27:16.396107318Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\"schema_version\": \"1.0\", \"issues\": [{\"file\": \"tqdm/_tqdm.py\", \"line_start\": 954, \"line_end\": 954, \"category\": \"functional\", \"severity\": \"medium\", \"comment\": \"Возможно, при отсутствии атрибута 'total' и отсутствии других условий, метод __len__ вернет None, что может вызвать ошибку при попытке использовать его в контексте, ожидающем целое число.\", \"proposed_patch\": null, \"confidence\": 0.8}]}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 34365991672,
+        "load_duration": 5006030629,
+        "prompt_eval_count": 394,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration": 9577601000,
+        "eval_count": 120,
+        "eval_duration": 19766185000
+      },
+      "raw_response": "{\"schema_version\": \"1.0\", \"issues\": [{\"file\": \"tqdm/_tqdm.py\", \"line_start\": 954, \"line_end\": 954, \"category\": \"functional\", \"severity\": \"medium\", \"comment\": \"Возможно, при отсутствии атрибута 'total' и отсутствии других условий, метод __len__ вернет None, что может вызвать ошибку при попытке использовать его в контексте, ожидающем целое число.\", \"proposed_patch\": null, \"confidence\": 0.8}]}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "tqdm/_tqdm.py",
+            "line_start": 954,
+            "line_end": 954,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Возможно, при отсутствии атрибута 'total' и отсутствии других условий, метод __len__ вернет None, что может вызвать ошибку при попытке использовать его в контексте, ожидающем целое число.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T19:27:16.396685+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:e4b-it-q4_K_M",
+    "created_at": "2026-12-23T19:27:16.396107318Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"schema_version\": \"1.0\", \"issues\": [{\"file\": \"tqdm/_tqdm.py\", \"line_start\": 954, \"line_end\": 954, \"category\": \"functional\", \"severity\": \"medium\", \"comment\": \"Возможно, при отсутствии атрибута 'total' и отсутствии других условий, метод __len__ вернет None, что может вызвать ошибку при попытке использовать его в контексте, ожидающем целое число.\", \"proposed_patch\": null, \"confidence\": 0.8}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 34365991672,
+    "load_duration": 5006030629,
+    "prompt_eval_count": 394,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 9577601000,
+    "eval_count": 120,
+    "eval_duration": 19766185000
+  },
+  "raw_response": "{\"schema_version\": \"1.0\", \"issues\": [{\"file\": \"tqdm/_tqdm.py\", \"line_start\": 954, \"line_end\": 954, \"category\": \"functional\", \"severity\": \"medium\", \"comment\": \"Возможно, при отсутствии атрибута 'total' и отсутствии других условий, метод __len__ вернет None, что может вызвать ошибку при попытке использовать его в контексте, ожидающем целое число.\", \"proposed_patch\": null, \"confidence\": 0.8}]}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "tqdm/_tqdm.py",
+        "line_start": 954,
+        "line_end": 954,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Возможно, при отсутствии атрибута 'total' и отсутствии других условий, метод __len__ вернет None, что может вызвать ошибку при попытке использовать его в контексте, ожидающем целое число.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

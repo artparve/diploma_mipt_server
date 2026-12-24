@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-black-04",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:bugsinpy-black-04",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/black.py and +++ b/black.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: black\nFile: black.py\n<source>\n1476 |     def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:\n1477 |         \"\"\"Return the number of extra empty lines before and after the `current_line`.\n1478 | \n1479 |         This is for separating `def`, `async def` and `class` with extra empty\n1480 |         lines (two on module-level).\n1481 |         \"\"\"\n1482 |         before, after = self._maybe_empty_lines(current_line)\n1483 |         before -= self.previous_after\n1484 |         self.previous_after = after\n1485 |         self.previous_line = current_line\n1486 |         return before, after\n</source>\n",
+  "prompt_sha256": "ca01aaa14b47e0c7c52bcd73d762cdfd87c1b25455ff095f2c2fa026e0e0c23a",
+  "format_sha256": "213c7b438d7b6e230ccfccb4270090fc98a19b8f99e6aaee8d43557b20f1d9ab",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T13:30:57.021172+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T13:31:23.555174268Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 1482,\n      \"line_end\": 1482,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод `maybe_empty_lines` вызывает `self._maybe_empty_lines(current_line)`, однако в предоставленном фрагменте кода неясно, определен ли этот метод или он является опечаткой (возможно, должен был быть `self._get_maybe_empty_lines` или аналогичный). Если метод не определен, выполнение завершится с `AttributeError`.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 26533358418,
+        "load_duration": 28461709,
+        "prompt_eval_count": 422,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration": 8219321000,
+        "eval_count": 189,
+        "eval_duration": 18174181000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 1482,\n      \"line_end\": 1482,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод `maybe_empty_lines` вызывает `self._maybe_empty_lines(current_line)`, однако в предоставленном фрагменте кода неясно, определен ли этот метод или он является опечаткой (возможно, должен был быть `self._get_maybe_empty_lines` или аналогичный). Если метод не определен, выполнение завершится с `AttributeError`.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "black.py",
+            "line_start": 1482,
+            "line_end": 1482,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Метод `maybe_empty_lines` вызывает `self._maybe_empty_lines(current_line)`, однако в предоставленном фрагменте кода неясно, определен ли этот метод или он является опечаткой (возможно, должен был быть `self._get_maybe_empty_lines` или аналогичный). Если метод не определен, выполнение завершится с `AttributeError`.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T13:31:23.555741+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T13:31:23.555174268Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 1482,\n      \"line_end\": 1482,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод `maybe_empty_lines` вызывает `self._maybe_empty_lines(current_line)`, однако в предоставленном фрагменте кода неясно, определен ли этот метод или он является опечаткой (возможно, должен был быть `self._get_maybe_empty_lines` или аналогичный). Если метод не определен, выполнение завершится с `AttributeError`.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 26533358418,
+    "load_duration": 28461709,
+    "prompt_eval_count": 422,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 8219321000,
+    "eval_count": 189,
+    "eval_duration": 18174181000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"black.py\",\n      \"line_start\": 1482,\n      \"line_end\": 1482,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Метод `maybe_empty_lines` вызывает `self._maybe_empty_lines(current_line)`, однако в предоставленном фрагменте кода неясно, определен ли этот метод или он является опечаткой (возможно, должен был быть `self._get_maybe_empty_lines` или аналогичный). Если метод не определен, выполнение завершится с `AttributeError`.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "black.py",
+        "line_start": 1482,
+        "line_end": 1482,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Метод `maybe_empty_lines` вызывает `self._maybe_empty_lines(current_line)`, однако в предоставленном фрагменте кода неясно, определен ли этот метод или он является опечаткой (возможно, должен был быть `self._get_maybe_empty_lines` или аналогичный). Если метод не определен, выполнение завершится с `AttributeError`.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

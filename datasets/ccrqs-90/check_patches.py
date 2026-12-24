@@ -13,7 +13,7 @@ import tempfile
 from uuid import uuid4
 import xml.etree.ElementTree as ET
 
-from run_reviews import ROOT, RESPONSE_DIR, digest, save
+from run_reviews import ROOT, RESPONSE_DIR, digest, save, write_progress
 
 IMAGE = "ccrqs-extension-verification:py311"
 PILOT_IMAGE = "ccrqs-pilot-verification:py311"
@@ -218,6 +218,8 @@ def main():
                         help="parent directory of the local Git clones, named by dataset project")
     parser.add_argument("--image", default=IMAGE, help="Docker image for the extension tasks")
     parser.add_argument("--pilot-image", default=PILOT_IMAGE, help="Docker image for Pilot 30 tasks")
+    parser.add_argument("--reviews", type=Path, default=RESPONSE_DIR, help="directory of completed model runs")
+    parser.add_argument("--progress-file", type=Path, help="write the current model and case to this file")
     args = parser.parse_args()
     examples = {row["example_id"]: row for row in map(
         json.loads, (ROOT / "examples.jsonl").read_text().splitlines()
@@ -225,7 +227,7 @@ def main():
     references = {row["example_id"]: row for row in map(
         json.loads, (ROOT / "references.jsonl").read_text().splitlines()
     )}
-    summary = json.loads((RESPONSE_DIR / "summary.json").read_text())
+    summary = json.loads((args.reviews / "summary.json").read_text())
     if set(summary["model_order"]) != set(summary["runs"]):
         parser.error("the model run is incomplete")
     if summary["example_manifest_sha256"] != digest((ROOT / "examples.jsonl").read_bytes()):
@@ -238,8 +240,9 @@ def main():
     }
     checks = []
     for model in summary["model_order"]:
-        run_dir = RESPONSE_DIR / Path(summary["runs"][model]["run_manifest"]).parent
+        run_dir = args.reviews / Path(summary["runs"][model]["run_manifest"]).parent
         for example_id, example in examples.items():
+            write_progress(args.progress_file, model, example_id)
             reference = references[example_id]
             profile = reference["test_profile"]
             row = json.loads((run_dir / (example_id + ".json")).read_text())
@@ -253,7 +256,7 @@ def main():
                           "A": None, "T": None, "R": None}
             checks.append({"review_id": row["review_id"], "model": model, "example_id": example_id,
                            "test_profile": profile, **result})
-    save(RESPONSE_DIR / "patch-checks.json", {"test_image_ids": images, "checks": checks})
+    save(args.reviews / "patch-checks.json", {"test_image_ids": images, "checks": checks})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-thefuck-25",
+  "review_id": "gemma4-12b-d7cffc595eae-json_schema:bugsinpy-thefuck-25",
+  "run_id": "gemma4-12b-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/thefuck/rules/mkdir_p.py and +++ b/thefuck/rules/mkdir_p.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: thefuck\nFile: thefuck/rules/mkdir_p.py\n<source>\n   1 | import re\n   2 | from thefuck.utils import sudo_support\n   3 | \n   4 | \n   5 | @sudo_support\n   6 | def match(command, settings):\n   7 |     return ('mkdir' in command.script\n   8 |             and 'No such file or directory' in command.stderr)\n   9 | \n  10 | \n  11 | @sudo_support\n  12 | def get_new_command(command, settings):\n  13 |     return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)\n</source>\n",
+  "prompt_sha256": "90be34c04f9fa4d9796eeb4b6cc5837137ab33f6e431b3463ff9079ed23c408f",
+  "format_sha256": "8fe87e0f3172420b363416c119e467a9c2fd936a6f009d07edc075622ebdd712",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-22T13:41:55.381144+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "gemma4:12b",
+        "created_at": "2026-12-22T13:42:34.582011072Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/rules/mkdir_p.py\",\n      \"line_start\": 13,\n      \"line_end\": 13,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Регулярное выражение `^mkdir (.*)` не учитывает возможные дополнительные аргументы или флаги перед путем (например, `mkdir -m 777 path`). Если команда содержит флаги, `re.sub` может некорректно обработать строку или не найти совпадение, если флаги идут сразу после `mkdir`. Кроме того, если в команде есть пробелы между `mkdir` и путем, регулярное выражение может захватить лишние символы или не сработать, если путь начинается не сразу.\",\n      \"proposed_patch\": \"--- a/thefuck/rules/mkdir_p.py\\n+++ b/thefuck/rules/mkdir_p.py\\n@@ -13,1 +13,1 @@\\n-    return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)\\n+    return re.sub(r'^mkdir\\b\\b(.*)', r'mkdir -p \\b\\b', command.script) if 'mkdir' in command.script else command.script\",\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 39200089444,
+        "load_duration": 632759,
+        "prompt_eval_count": 400,
+        "prompt_eval_cached_count": 82,
+        "prompt_eval_duration": 6338144000,
+        "eval_count": 333,
+        "eval_duration": 32696228000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/rules/mkdir_p.py\",\n      \"line_start\": 13,\n      \"line_end\": 13,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Регулярное выражение `^mkdir (.*)` не учитывает возможные дополнительные аргументы или флаги перед путем (например, `mkdir -m 777 path`). Если команда содержит флаги, `re.sub` может некорректно обработать строку или не найти совпадение, если флаги идут сразу после `mkdir`. Кроме того, если в команде есть пробелы между `mkdir` и путем, регулярное выражение может захватить лишние символы или не сработать, если путь начинается не сразу.\",\n      \"proposed_patch\": \"--- a/thefuck/rules/mkdir_p.py\\n+++ b/thefuck/rules/mkdir_p.py\\n@@ -13,1 +13,1 @@\\n-    return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)\\n+    return re.sub(r'^mkdir\\b\\b(.*)', r'mkdir -p \\b\\b', command.script) if 'mkdir' in command.script else command.script\",\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "thefuck/rules/mkdir_p.py",
+            "line_start": 13,
+            "line_end": 13,
+            "category": "functional",
+            "severity": "medium",
+            "comment": "Регулярное выражение `^mkdir (.*)` не учитывает возможные дополнительные аргументы или флаги перед путем (например, `mkdir -m 777 path`). Если команда содержит флаги, `re.sub` может некорректно обработать строку или не найти совпадение, если флаги идут сразу после `mkdir`. Кроме того, если в команде есть пробелы между `mkdir` и путем, регулярное выражение может захватить лишние символы или не сработать, если путь начинается не сразу.",
+            "proposed_patch": "--- a/thefuck/rules/mkdir_p.py\n+++ b/thefuck/rules/mkdir_p.py\n@@ -13,1 +13,1 @@\n-    return re.sub('^mkdir (.*)', 'mkdir -p \\1', command.script)\n+    return re.sub(r'^mkdir\b\b(.*)', r'mkdir -p \b\b', command.script) if 'mkdir' in command.script else command.script",
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-22T13:42:34.582528+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "gemma4:12b",
+    "created_at": "2026-12-22T13:42:34.582011072Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/rules/mkdir_p.py\",\n      \"line_start\": 13,\n      \"line_end\": 13,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Регулярное выражение `^mkdir (.*)` не учитывает возможные дополнительные аргументы или флаги перед путем (например, `mkdir -m 777 path`). Если команда содержит флаги, `re.sub` может некорректно обработать строку или не найти совпадение, если флаги идут сразу после `mkdir`. Кроме того, если в команде есть пробелы между `mkdir` и путем, регулярное выражение может захватить лишние символы или не сработать, если путь начинается не сразу.\",\n      \"proposed_patch\": \"--- a/thefuck/rules/mkdir_p.py\\n+++ b/thefuck/rules/mkdir_p.py\\n@@ -13,1 +13,1 @@\\n-    return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)\\n+    return re.sub(r'^mkdir\\b\\b(.*)', r'mkdir -p \\b\\b', command.script) if 'mkdir' in command.script else command.script\",\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 39200089444,
+    "load_duration": 632759,
+    "prompt_eval_count": 400,
+    "prompt_eval_cached_count": 82,
+    "prompt_eval_duration": 6338144000,
+    "eval_count": 333,
+    "eval_duration": 32696228000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"thefuck/rules/mkdir_p.py\",\n      \"line_start\": 13,\n      \"line_end\": 13,\n      \"category\": \"functional\",\n      \"severity\": \"medium\",\n      \"comment\": \"Регулярное выражение `^mkdir (.*)` не учитывает возможные дополнительные аргументы или флаги перед путем (например, `mkdir -m 777 path`). Если команда содержит флаги, `re.sub` может некорректно обработать строку или не найти совпадение, если флаги идут сразу после `mkdir`. Кроме того, если в команде есть пробелы между `mkdir` и путем, регулярное выражение может захватить лишние символы или не сработать, если путь начинается не сразу.\",\n      \"proposed_patch\": \"--- a/thefuck/rules/mkdir_p.py\\n+++ b/thefuck/rules/mkdir_p.py\\n@@ -13,1 +13,1 @@\\n-    return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)\\n+    return re.sub(r'^mkdir\\b\\b(.*)', r'mkdir -p \\b\\b', command.script) if 'mkdir' in command.script else command.script\",\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "thefuck/rules/mkdir_p.py",
+        "line_start": 13,
+        "line_end": 13,
+        "category": "functional",
+        "severity": "medium",
+        "comment": "Регулярное выражение `^mkdir (.*)` не учитывает возможные дополнительные аргументы или флаги перед путем (например, `mkdir -m 777 path`). Если команда содержит флаги, `re.sub` может некорректно обработать строку или не найти совпадение, если флаги идут сразу после `mkdir`. Кроме того, если в команде есть пробелы между `mkdir` и путем, регулярное выражение может захватить лишние символы или не сработать, если путь начинается не сразу.",
+        "proposed_patch": "--- a/thefuck/rules/mkdir_p.py\n+++ b/thefuck/rules/mkdir_p.py\n@@ -13,1 +13,1 @@\n-    return re.sub('^mkdir (.*)', 'mkdir -p \\1', command.script)\n+    return re.sub(r'^mkdir\b\b(.*)', r'mkdir -p \b\b', command.script) if 'mkdir' in command.script else command.script",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

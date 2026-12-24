@@ -1,0 +1,25 @@
+{
+  "examples": 90,
+  "example_manifest_sha256": "12a592ec9e8cb5315b024fd2991a1ae148145ee34e732ebecb62a9c777964dda",
+  "prompt_template_sha256": "d7cffc595eaef675bdc5e840b6ecf60dc38c0038d6a2e03064b0321c5e9ab7d8",
+  "response_schema_sha256": "9edb64abff20e534f02bc19574123c17e988ca907d6d43fdd827777c98382447",
+  "response_format": "json_schema",
+  "model_order": [
+    "huihui_ai/gemma-4-abliterated:e4b"
+  ],
+  "runs": {
+    "huihui_ai/gemma-4-abliterated:e4b": {
+      "cases": 90,
+      "raw_responses": 90,
+      "status_counts": {
+        "valid": 84,
+        "truncated": 6
+      },
+      "attempts": 91,
+      "retried_cases": 1,
+      "validated_responses_with_patch": 81,
+      "median_seconds": 45.09,
+      "run_manifest": "huihui_ai-gemma-4-abliterated-e4b/run.json"
+    }
+  }
+}

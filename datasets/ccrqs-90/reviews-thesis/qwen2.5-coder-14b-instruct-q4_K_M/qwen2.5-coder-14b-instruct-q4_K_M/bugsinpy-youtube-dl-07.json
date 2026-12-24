@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-youtube-dl-07",
+  "review_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema:bugsinpy-youtube-dl-07",
+  "run_id": "qwen2.5-coder-14b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/youtube_dl/utils.py and +++ b/youtube_dl/utils.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: youtube-dl\nFile: youtube_dl/utils.py\n<source>\n1699 |     def fix_kv(m):\n1700 |         v = m.group(0)\n1701 |         if v in ('true', 'false', 'null'):\n1702 |             return v\n1703 |         if v.startswith('\"'):\n1704 |             return v\n1705 |         if v.startswith(\"'\"):\n1706 |             v = v[1:-1]\n1707 |             v = re.sub(r\"\\\\\\\\|\\\\'|\\\"\", lambda m: {\n1708 |                 '\\\\\\\\': '\\\\\\\\',\n1709 |                 \"\\\\'\": \"'\",\n1710 |                 '\"': '\\\\\"',\n1711 |             }[m.group(0)], v)\n1712 |         return '\"%s\"' % v\n</source>\n",
+  "prompt_sha256": "5ee31349f49be4e38f05a22941eb4b03d44828a4dd6a46675807538c973609e3",
+  "format_sha256": "a37f977c44d61fdf299b078f54b519cd6e4cfa7c43dc0c85f49311b0027db2c0",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T11:57:36.911426+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+        "created_at": "2026-12-23T11:58:05.730999856Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1707,\n      \"line_end\": 1711,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Функция re.sub() ожидает строку в качестве шаблона, но в данном случае передается словарь. Это приведет к ошибке TypeError при выполнении функции.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1.0\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 28818949784,
+        "load_duration": 671120,
+        "prompt_eval_count": 432,
+        "prompt_eval_cached_count": 144,
+        "prompt_eval_duration": 6554642000,
+        "eval_count": 137,
+        "eval_duration": 22160566000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1707,\n      \"line_end\": 1711,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Функция re.sub() ожидает строку в качестве шаблона, но в данном случае передается словарь. Это приведет к ошибке TypeError при выполнении функции.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1.0\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "youtube_dl/utils.py",
+            "line_start": 1707,
+            "line_end": 1711,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "Функция re.sub() ожидает строку в качестве шаблона, но в данном случае передается словарь. Это приведет к ошибке TypeError при выполнении функции.",
+            "proposed_patch": null,
+            "confidence": 1.0
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T11:58:05.731485+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+    "created_at": "2026-12-23T11:58:05.730999856Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1707,\n      \"line_end\": 1711,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Функция re.sub() ожидает строку в качестве шаблона, но в данном случае передается словарь. Это приведет к ошибке TypeError при выполнении функции.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1.0\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 28818949784,
+    "load_duration": 671120,
+    "prompt_eval_count": 432,
+    "prompt_eval_cached_count": 144,
+    "prompt_eval_duration": 6554642000,
+    "eval_count": 137,
+    "eval_duration": 22160566000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"youtube_dl/utils.py\",\n      \"line_start\": 1707,\n      \"line_end\": 1711,\n      \"category\": \"runtime\",\n      \"severity\": \"high\",\n      \"comment\": \"Функция re.sub() ожидает строку в качестве шаблона, но в данном случае передается словарь. Это приведет к ошибке TypeError при выполнении функции.\",\n      \"proposed_patch\": null,\n      \"confidence\": 1.0\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "youtube_dl/utils.py",
+        "line_start": 1707,
+        "line_end": 1711,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "Функция re.sub() ожидает строку в качестве шаблона, но в данном случае передается словарь. Это приведет к ошибке TypeError при выполнении функции.",
+        "proposed_patch": null,
+        "confidence": 1.0
+      }
+    ]
+  }
+}

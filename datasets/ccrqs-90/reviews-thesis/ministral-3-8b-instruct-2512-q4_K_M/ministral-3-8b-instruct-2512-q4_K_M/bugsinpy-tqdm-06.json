@@ -1,0 +1,93 @@
+{
+  "example_id": "bugsinpy-tqdm-06",
+  "review_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema:bugsinpy-tqdm-06",
+  "run_id": "ministral-3-8b-instruct-2512-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/tqdm/_tqdm.py and +++ b/tqdm/_tqdm.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: tqdm\nFile: tqdm/_tqdm.py\n<source>\n 852 |     def __len__(self):\n 853 |         return self.total if self.iterable is None else \\\n 854 |             (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n 855 |              else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n 856 |              else self.total)\n 857 | \n 858 |     def __enter__(self):\n 859 |         return self\n</source>\n",
+  "prompt_sha256": "fa43c81d0846f8819580b5f597824df0841f555c70f3e9834e90cd7dc97d1fb4",
+  "format_sha256": "521f52f833f240f6df0d7c2cc7d32df1b0b45cc4f150cc94bb1464549f0283f7",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T14:11:24.814962+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "ministral-3:8b-instruct-2512-q4_K_M",
+        "created_at": "2026-12-23T14:11:50.81163856Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"tqdm/_tqdm.py\",\n\t\t\t\"line_start\": 852,\n\t\t\t\"line_end\": 856,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В методе `__len__` отсутствует обработка случая, когда `self.iterable` — это пустой объект, не поддерживающий `__len__` или `shape`, но при этом `self.total` не установлен или равен нулю. Это может привести к возврату некорректного значения длины, если `self.total` не инициализирован или неверно задан. Например, если `self.total = None`, то при отсутствии `shape` и `__len__` будет возвращено `None`, что вызовет ошибку при попытке использования в контексте, где ожидается целое число (например, в циклах `for`).\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 25996154120,
+        "load_duration": 569039,
+        "prompt_eval_count": 897,
+        "prompt_eval_cached_count": 779,
+        "prompt_eval_duration": 1557817000,
+        "eval_count": 252,
+        "eval_duration": 24290025000
+      },
+      "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"tqdm/_tqdm.py\",\n\t\t\t\"line_start\": 852,\n\t\t\t\"line_end\": 856,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В методе `__len__` отсутствует обработка случая, когда `self.iterable` — это пустой объект, не поддерживающий `__len__` или `shape`, но при этом `self.total` не установлен или равен нулю. Это может привести к возврату некорректного значения длины, если `self.total` не инициализирован или неверно задан. Например, если `self.total = None`, то при отсутствии `shape` и `__len__` будет возвращено `None`, что вызовет ошибку при попытке использования в контексте, где ожидается целое число (например, в циклах `for`).\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "tqdm/_tqdm.py",
+            "line_start": 852,
+            "line_end": 856,
+            "category": "runtime",
+            "severity": "high",
+            "comment": "В методе `__len__` отсутствует обработка случая, когда `self.iterable` — это пустой объект, не поддерживающий `__len__` или `shape`, но при этом `self.total` не установлен или равен нулю. Это может привести к возврату некорректного значения длины, если `self.total` не инициализирован или неверно задан. Например, если `self.total = None`, то при отсутствии `shape` и `__len__` будет возвращено `None`, что вызовет ошибку при попытке использования в контексте, где ожидается целое число (например, в циклах `for`).",
+            "proposed_patch": null,
+            "confidence": 0.95
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T14:11:50.812122+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "ministral-3:8b-instruct-2512-q4_K_M",
+    "created_at": "2026-12-23T14:11:50.81163856Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"tqdm/_tqdm.py\",\n\t\t\t\"line_start\": 852,\n\t\t\t\"line_end\": 856,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В методе `__len__` отсутствует обработка случая, когда `self.iterable` — это пустой объект, не поддерживающий `__len__` или `shape`, но при этом `self.total` не установлен или равен нулю. Это может привести к возврату некорректного значения длины, если `self.total` не инициализирован или неверно задан. Например, если `self.total = None`, то при отсутствии `shape` и `__len__` будет возвращено `None`, что вызовет ошибку при попытке использования в контексте, где ожидается целое число (например, в циклах `for`).\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 25996154120,
+    "load_duration": 569039,
+    "prompt_eval_count": 897,
+    "prompt_eval_cached_count": 779,
+    "prompt_eval_duration": 1557817000,
+    "eval_count": 252,
+    "eval_duration": 24290025000
+  },
+  "raw_response": "{\n\t\"schema_version\": \"1.0\",\n\t\"issues\": [\n\t\t{\n\t\t\t\"file\": \"tqdm/_tqdm.py\",\n\t\t\t\"line_start\": 852,\n\t\t\t\"line_end\": 856,\n\t\t\t\"category\": \"runtime\",\n\t\t\t\"severity\": \"high\",\n\t\t\t\"comment\": \"В методе `__len__` отсутствует обработка случая, когда `self.iterable` — это пустой объект, не поддерживающий `__len__` или `shape`, но при этом `self.total` не установлен или равен нулю. Это может привести к возврату некорректного значения длины, если `self.total` не инициализирован или неверно задан. Например, если `self.total = None`, то при отсутствии `shape` и `__len__` будет возвращено `None`, что вызовет ошибку при попытке использования в контексте, где ожидается целое число (например, в циклах `for`).\",\n\t\t\t\"proposed_patch\": null,\n\t\t\t\"confidence\": 0.95\n\t\t}\n\t]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "tqdm/_tqdm.py",
+        "line_start": 852,
+        "line_end": 856,
+        "category": "runtime",
+        "severity": "high",
+        "comment": "В методе `__len__` отсутствует обработка случая, когда `self.iterable` — это пустой объект, не поддерживающий `__len__` или `shape`, но при этом `self.total` не установлен или равен нулю. Это может привести к возврату некорректного значения длины, если `self.total` не инициализирован или неверно задан. Например, если `self.total = None`, то при отсутствии `shape` и `__len__` будет возвращено `None`, что вызовет ошибку при попытке использования в контексте, где ожидается целое число (например, в циклах `for`).",
+        "proposed_patch": null,
+        "confidence": 0.95
+      }
+    ]
+  }
+}

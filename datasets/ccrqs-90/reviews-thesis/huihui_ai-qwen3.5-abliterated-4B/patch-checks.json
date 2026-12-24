@@ -1,0 +1,908 @@
+{
+  "test_image_ids": {
+    "pilot-30": "sha256:d2e593a8e4bd7ecfecc4bc97be40fa071b17e4f10873410f60ed5c038097cdc0",
+    "extension-60": "sha256:08eb26baa155283f5ce3a879c483bb55dab9e520690ceff5f69a2bb06adfb966"
+  },
+  "checks": [
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-tqdm-03",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-tqdm-03",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-04",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-04",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-01",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-01",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-01",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-01",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-tqdm-05",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-tqdm-05",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-07",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-07",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-02",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-02",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-02",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-02",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-tqdm-06",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-tqdm-06",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-08",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-08",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-22",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-22",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-03",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-03",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-tqdm-08",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-tqdm-08",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-09",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-09",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-24",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-24",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-04",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-04",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-10",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-10",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-25",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-25",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-05",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-05",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-12",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-12",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-26",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-26",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-06",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-06",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-13",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-13",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-28",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-28",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-07",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-07",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-16",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-16",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-29",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-29",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-youtube-dl-08",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-youtube-dl-08",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-black-17",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-black-17",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:bugsinpy-thefuck-30",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "bugsinpy-thefuck-30",
+      "test_profile": "pilot-30",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-17087",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-17087",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-17029",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-17029",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16901",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16901",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16899",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16899",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16819",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16819",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16661",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16661",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16612",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16612",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16595",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16595",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16527",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16527",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16502",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16502",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16454",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16454",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16145",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16145",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-16100",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-16100",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15973",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15973",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15863",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15863",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15851",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15851",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15731",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15731",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15572",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15572",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15569",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15569",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15499",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15499",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15467",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15467",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15382",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15382",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15315",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15315",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15127",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15127",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-15037",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-15037",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-django-django-14999",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-django-django-14999",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-24661",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-24661",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-24562",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-24562",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-24539",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-24539",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-24443",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-24443",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-24213",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-24213",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-24066",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-24066",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-23950",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-23950",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-23824",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-23824",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-23534",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-23534",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-23262",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-23262",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-22914",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-22914",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-22714",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-22714",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-21847",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-21847",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-21612",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-21612",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-21379",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-21379",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-20916",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-20916",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-20801",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-20801",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-20590",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-20590",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-20428",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-20428",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-20154",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-20154",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-19954",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-19954",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-19637",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-19637",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-19346",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-19346",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-19040",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-19040",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:swebench-sympy-sympy-15599",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "swebench-sympy-sympy-15599",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-1493",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-1493",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-334",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-334",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-237",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-237",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-185",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-185",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-183",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-183",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-154",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-154",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-130",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-130",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-black-111",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-black-111",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    },
+    {
+      "review_id": "huihui_ai-qwen3.5-abliterated-4B-d7cffc595eae-json_schema:pybughive-cookiecutter-1513",
+      "model": "huihui_ai/qwen3.5-abliterated:4B",
+      "example_id": "pybughive-cookiecutter-1513",
+      "test_profile": "extension-60",
+      "status": "no_patch",
+      "A": null,
+      "T": null,
+      "R": null
+    }
+  ]
+}

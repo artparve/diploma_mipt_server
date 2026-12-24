@@ -1,0 +1,93 @@
+{
+  "example_id": "swebench-sympy-sympy-22914",
+  "review_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema:swebench-sympy-sympy-22914",
+  "run_id": "qwen2.5-coder-7b-instruct-q4_K_M-d7cffc595eae-json_schema",
+  "prompt": "Review the Python source excerpt below. Report at most one functional or runtime defect that you can substantiate from the displayed code. If there is no substantiated defect, return an empty issues array.\n\nFor a finding, use the displayed file path and the original inclusive source line numbers. Keep the range within the excerpt. Write the comment in Russian and explain the cause and its consequence. Use the required confidence field with a number between 0 and 1.\n\nIf you can propose a complete fix from the available context, provide a minimal unified diff as a JSON string. Include both file headers, --- a/sympy/printing/pycode.py and +++ b/sympy/printing/pycode.py, and a hunk header with accurate line numbers and counts. Use the exact source text in context and removed lines. Omit the displayed line numbers and the | separator from the diff. If you cannot produce a complete applicable diff, set proposed_patch to null.\n\nReturn one JSON object that conforms to the supplied schema. Omit Markdown fences and surrounding prose.\n\nRepository: sympy\nFile: sympy/printing/pycode.py\n<source>\n  10 | from .codeprinter import CodePrinter\n  11 | \n  12 | _kw = {\n  13 |     'and', 'as', 'assert', 'break', 'class', 'continue', 'def', 'del', 'elif',\n  14 |     'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in',\n  15 |     'is', 'lambda', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while',\n  16 |     'with', 'yield', 'None', 'False', 'nonlocal', 'True'\n  17 | }\n  18 | \n  19 | _known_functions = {\n  20 |     'Abs': 'abs',\n  21 | }\n  22 | _known_functions_math = {\n  23 |     'acos': 'acos',\n  24 |     'acosh': 'acosh',\n  25 |     'asin': 'asin',\n  26 |     'asinh': 'asinh',\n  27 |     'atan': 'atan',\n  28 |     'atan2': 'atan2',\n  29 |     'atanh': 'atanh',\n  30 |     'ceiling': 'ceil',\n  31 |     'cos': 'cos',\n  32 |     'cosh': 'cosh',\n</source>\n",
+  "prompt_sha256": "e2f6ceeb5f58e9597548ad7210966c1467f789bcfdb96209ad44220dc379e453",
+  "format_sha256": "da72b92557d264450e2a1eb7c50a7c544a04148fd721f8f445b187c797836744",
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-23T08:00:45.645974+00:00",
+      "validation": {
+        "status": "valid",
+        "errors": [],
+        "finish_reason": "stop",
+        "canonical_format_valid": true
+      },
+      "api_response": {
+        "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+        "created_at": "2026-12-23T08:01:03.754278687Z",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/pycode.py\",\n      \"line_start\": 16,\n      \"line_end\": 16,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Ключевое слово 'True' в списке _kw может вызвать конфликт с именем переменной 'True'. Это может привести к непредвиденным результатам при сравнении значений.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+        },
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 18107717072,
+        "load_duration": 1208422,
+        "prompt_eval_count": 596,
+        "prompt_eval_cached_count": 148,
+        "prompt_eval_duration": 6091506000,
+        "eval_count": 142,
+        "eval_duration": 11991081000
+      },
+      "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/pycode.py\",\n      \"line_start\": 16,\n      \"line_end\": 16,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Ключевое слово 'True' в списке _kw может вызвать конфликт с именем переменной 'True'. Это может привести к непредвиденным результатам при сравнении значений.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+      "structured_response": {
+        "schema_version": "1.0",
+        "issues": [
+          {
+            "file": "sympy/printing/pycode.py",
+            "line_start": 16,
+            "line_end": 16,
+            "category": "functional",
+            "severity": "low",
+            "comment": "Ключевое слово 'True' в списке _kw может вызвать конфликт с именем переменной 'True'. Это может привести к непредвиденным результатам при сравнении значений.",
+            "proposed_patch": null,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "finished_at": "2026-12-23T08:01:03.754825+00:00"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "errors": [],
+    "finish_reason": "stop",
+    "canonical_format_valid": true
+  },
+  "api_response": {
+    "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+    "created_at": "2026-12-23T08:01:03.754278687Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/pycode.py\",\n      \"line_start\": 16,\n      \"line_end\": 16,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Ключевое слово 'True' в списке _kw может вызвать конфликт с именем переменной 'True'. Это может привести к непредвиденным результатам при сравнении значений.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 18107717072,
+    "load_duration": 1208422,
+    "prompt_eval_count": 596,
+    "prompt_eval_cached_count": 148,
+    "prompt_eval_duration": 6091506000,
+    "eval_count": 142,
+    "eval_duration": 11991081000
+  },
+  "raw_response": "{\n  \"schema_version\": \"1.0\",\n  \"issues\": [\n    {\n      \"file\": \"sympy/printing/pycode.py\",\n      \"line_start\": 16,\n      \"line_end\": 16,\n      \"category\": \"functional\",\n      \"severity\": \"low\",\n      \"comment\": \"Ключевое слово 'True' в списке _kw может вызвать конфликт с именем переменной 'True'. Это может привести к непредвиденным результатам при сравнении значений.\",\n      \"proposed_patch\": null,\n      \"confidence\": 0.8\n    }\n  ]\n}",
+  "structured_response": {
+    "schema_version": "1.0",
+    "issues": [
+      {
+        "file": "sympy/printing/pycode.py",
+        "line_start": 16,
+        "line_end": 16,
+        "category": "functional",
+        "severity": "low",
+        "comment": "Ключевое слово 'True' в списке _kw может вызвать конфликт с именем переменной 'True'. Это может привести к непредвиденным результатам при сравнении значений.",
+        "proposed_patch": null,
+        "confidence": 0.8
+      }
+    ]
+  }
+}

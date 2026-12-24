@@ -47,6 +47,14 @@ def save(path, doc):
     temporary.replace(path)
 
 
+def write_progress(path, model=None, case=None):
+    if path is None:
+        return
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(f"{model or '—'} - {case or '—'}\n", encoding="utf-8")
+    temporary.replace(path)
+
+
 def call(path, body=None):
     if body is None:
         req = request.Request(API + path)
@@ -167,7 +175,7 @@ def case_output_schema(schema, example):
     return schema
 
 
-def run_case(output, metadata, example, template, validator):
+def run_case(output, metadata, example, template, validator, *, progress_file=None):
     example_id = example["example_id"]
     path = output / (example_id + ".json")
     prompt = render_prompt(template, example)
@@ -210,6 +218,7 @@ def run_case(output, metadata, example, template, validator):
         attempts.append(attempt)
         record["validation"] = attempt["validation"]
         save(path, record)
+        write_progress(progress_file, metadata["model_id"], example_id)
         attempt.update(get_review(body, validator, example), finished_at=timestamp())
         for key in ("api_response", "raw_response", "structured_response", "validation"):
             record[key] = attempt.get(key)
@@ -219,11 +228,12 @@ def run_case(output, metadata, example, template, validator):
     return record
 
 
-def run_model(model, runtime, examples, template, validator, fingerprints):
+def run_model(model, runtime, examples, template, validator, fingerprints, response_dir=RESPONSE_DIR,
+              *, progress_file=None):
     tag = model["name"]
     folder = tag.replace(":", "-").replace("/", "-")
     run_id = f"{folder}-{fingerprints['prompt_template_sha256'][:12]}-{OUTPUT_FORMAT}"
-    output = RESPONSE_DIR / folder
+    output = response_dir / folder
     output.mkdir(exist_ok=True)
     metadata = {
         "run_id": run_id, "backend": "ollama", "runtime": runtime,
@@ -239,7 +249,8 @@ def run_model(model, runtime, examples, template, validator, fingerprints):
         raise ValueError(f"{run_file} contains a different run configuration")
     save(run_file, metadata)
     print(f"Starting {tag} on {len(examples)} examples", flush=True)
-    records = [run_case(output, metadata, example, template, validator) for example in examples]
+    records = [run_case(output, metadata, example, template, validator, progress_file=progress_file)
+               for example in examples]
     timings = []
     counts = {}
     retried = raw_responses = patches = 0
@@ -258,7 +269,7 @@ def run_model(model, runtime, examples, template, validator, fingerprints):
         "attempts": sum(len(row["attempts"]) for row in records), "retried_cases": retried,
         "validated_responses_with_patch": patches,
         "median_seconds": round(median(timings), 2) if timings else None,
-        "run_manifest": str(run_file.relative_to(RESPONSE_DIR)),
+        "run_manifest": str(run_file.relative_to(response_dir)),
     }
 
 
@@ -266,6 +277,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("models", nargs="*", default=DEFAULT_MODELS,
                         help="Ollama model tags to run in order")
+    parser.add_argument("--output", type=Path, default=RESPONSE_DIR)
+    parser.add_argument("--progress-file", type=Path, help="write the current model and case to this file")
     args = parser.parse_args()
     dataset_bytes = (ROOT / "examples.jsonl").read_bytes()
     examples = [json.loads(line) for line in dataset_bytes.splitlines()]
@@ -290,14 +303,15 @@ def main():
             if tag not in installed:
                 parser.error(f"model is not installed: {tag}")
         runtime = call("/api/version")
-        RESPONSE_DIR.mkdir(exist_ok=True)
+        args.output.mkdir(parents=True, exist_ok=True)
         summary = {"examples": len(examples), **fingerprints,
                    "model_order": list(args.models), "runs": {}}
         for tag in args.models:
             summary["runs"][tag] = run_model(
-                installed[tag], runtime, examples, template, validator, fingerprints
+                installed[tag], runtime, examples, template, validator, fingerprints, args.output,
+                progress_file=args.progress_file,
             )
-            save(RESPONSE_DIR / "summary.json", summary)
+            save(args.output / "summary.json", summary)
     finally:
         os.close(descriptor)
 
